@@ -1,24 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  CalendarCheck,
-  Construction,
-  Droplets,
-  HardHat,
-  Search,
-  X,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight, Construction, Droplets, HardHat, Search, X } from "lucide-react";
+import { PillLink, Reveal, pillClass, useInView } from "../components/ui";
+import { SectionHeader, CtaBand } from "../components/sections";
 
 /*
-  COLORS (from the company profile + logo)
-  Deep navy #1B2A5C   Steel blue #1A5FA0   Cyan accent #27B5E8
-  Bright blue #1D6FD0   Soft off-white #F5F7FB   Profile grey #E8EAEE
-  Faded blue #EEF3FA / #E4EDF8
+  PROJECTS: every contract from the company profile.
+  To add a project, add a line to `projects` below (date is "YYYY-MM").
 */
-
-// Placeholder hero image: public/Truck.jpeg
-const HERO_IMAGE = "/Truck.jpeg";
 
 /* ------------------------------------------------------------------ */
 /* DATA                                                                */
@@ -78,29 +67,30 @@ const growth = [
   { label: "2021–2022", value: 10031.0 },
 ];
 
-// Portfolio split by value
+// Portfolio split by value (from the company profile)
 const split = [
-  { label: "Road works", pct: 92, bar: "bg-gradient-to-r from-[#1B2A5C] to-[#1A5FA0]", dot: "bg-[#1A5FA0]" },
-  { label: "Building works", pct: 6, bar: "bg-[#27B5E8]", dot: "bg-[#27B5E8]" },
-  { label: "Water & sewerage works", pct: 2, bar: "bg-[#8ED1F0]", dot: "bg-[#8ED1F0]" },
+  { label: "Road works", pct: 92 },
+  { label: "Building works", pct: 6 },
+  { label: "Water & sewerage works", pct: 2 },
 ];
 
-const clients = [
-  { short: "KeNHA", initials: "KeNHA", full: "Kenya National Highways Authority", logo: "/clients/kenha.png" },
-  { short: "KURA", initials: "KURA", full: "Kenya Urban Roads Authority", logo: "/clients/kura.png" },
-  { short: "KeRRA", initials: "KeRRA", full: "Kenya Rural Roads Authority", logo: "/clients/kerra.png" },
-  { short: "Nakuru County", initials: "NC", full: "County Government", logo: "/clients/nakuru-county.jpg" },
-  { short: "Machakos County", initials: "MC", full: "County Government", logo: "/clients/machakos-county.jpg" },
-  { short: "Kericho County", initials: "KC", full: "County Government", logo: "/clients/kericho-county.png" },
-  { short: "KPC", initials: "KPC", full: "Kenya Pipeline Company", logo: "/clients/kpc.png" },
-  { short: "NYS", initials: "NYS", full: "National Youth Service", logo: "/clients/nys.jpeg" },
-  { short: "Moi T&R Hospital", initials: "MTRH", full: "Moi Teaching & Referral Hospital", logo: "/clients/mtrhlogo.jpeg" },
-  { short: "KTTC", initials: "KTTC", full: "Kenya Technical Teachers College", logo: "/clients/kttc.jpeg" },
-  { short: "Min. of Info & Comms", initials: "MICT", full: "Ministry of Information & Communications", logo: "/clients/mct.jpeg" },
-  { short: "Min. of Youth Affairs", initials: "MYA", full: "Ministry of Youth Affairs", logo: "/clients/Youth-affairs.jpeg" },
-  { short: "Office of the President", initials: "OP", full: "Government of Kenya", logo: "/clients/GOKlogo.png" },
-  { short: "Min. of Public Works", initials: "MPW", full: "Ministry of Public Works", logo: "/clients/publicworks.png" },
-];
+// Client name (as written in the project data) → logo
+const clientLogos = {
+  KeNHA: "/partners/kenha.webp",
+  KeRRA: "/partners/kerra.webp",
+  KURA: "/partners/kura.webp",
+  "Nakuru County": "/partners/nakuru.webp",
+  "Machakos County": "/partners/machakos.webp",
+  "Kericho County": "/partners/kericho.webp",
+  "Kenya Pipeline Company": "/partners/kpc.webp",
+  "National Youth Service": "/partners/nys.webp",
+  "Moi Teaching & Referral Hospital": "/partners/mtrh.webp",
+  KTTC: "/partners/kttc.webp",
+  "Ministry of Information & Communications": "/partners/ict.webp",
+  "Ministry of Youth Affairs": "/partners/youth.webp",
+  "Office of the President": "/partners/gok.webp",
+  "Ministry of Public Works": "/partners/publicworks.webp",
+};
 
 /* ------------------------------------------------------------------ */
 /* FORMATTING                                                          */
@@ -111,200 +101,76 @@ const fmtDate = (d) => {
   const [y, m] = d.split("-");
   return `${MONTHS[Number(m) - 1]} ${y}`;
 };
-const fmtM = (n) =>
-  `${n.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`;
+const fmtM = (n) => `KES ${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}M`;
 
 /* ------------------------------------------------------------------ */
-/* HELPERS                                                             */
-/* ------------------------------------------------------------------ */
-
-function useInView(threshold = 0.2) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
-/* Slides / fades its children in when they scroll into view */
-function Reveal({ children, from = "up", delay = 0, duration = 1100, className = "" }) {
-  const [ref, inView] = useInView(0.15);
-  const hidden = from === "right" ? "translate-x-28 opacity-0" : "translate-y-8 opacity-0";
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms`, transitionDuration: `${duration}ms` }}
-      className={`transition-all ease-out motion-reduce:transition-none ${
-        inView ? "translate-x-0 translate-y-0 opacity-100" : hidden
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
-function SectionHeading({ eyebrow, title, intro }) {
-  return (
-    <Reveal className="text-center">
-      <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#1A5FA0]">
-        {eyebrow}
-      </span>
-      <h2 className="mt-2 text-3xl font-extrabold text-[#1B2A5C] sm:text-4xl">{title}</h2>
-      <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
-      {intro && <p className="mx-auto mt-5 max-w-3xl text-slate-600">{intro}</p>}
-    </Reveal>
-  );
-}
-
-/* Counts from 0 up to `end` once `start` becomes true */
-function Counter({ end, prefix = "", suffix = "", start, duration = 2400 }) {
-  const [value, setValue] = useState(0);
-
-  useEffect(() => {
-    if (!start) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setValue(end);
-      return;
-    }
-    let raf;
-    const t0 = performance.now();
-    const tick = (now) => {
-      const p = Math.min((now - t0) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setValue(Math.round(end * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [start, end, duration]);
-
-  return (
-    <>
-      {prefix}
-      {value}
-      <span className="text-[#1A5FA0]">{suffix}</span>
-    </>
-  );
-}
-
-const pillBase = "rounded-full px-4 py-2 text-sm font-semibold transition-all duration-300";
-const pillOn = "bg-[#1A5FA0] text-white shadow-[0_0_18px_rgba(26,95,160,0.45)]";
-const pillOff = "bg-white text-[#1B2A5C] ring-1 ring-slate-300 hover:bg-[#E4EDF8]";
-
-const statusPill = (ongoing) =>
-  `rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${
-    ongoing ? "bg-[#27B5E8]/20 text-[#0a86b3]" : "bg-[#1A5FA0]/10 text-[#1A5FA0]"
-  }`;
-
-/* ------------------------------------------------------------------ */
-/* 1. HERO                                                             */
+/* HERO                                                                */
 /* ------------------------------------------------------------------ */
 function Hero() {
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => setLoaded(true), []);
-
-  return (
-    <section className="relative h-[60vh] max-h-[640px] min-h-[380px] overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
-      <img
-        src={HERO_IMAGE}
-        alt="Gragab Agencies plant and equipment"
-        onError={(e) => (e.currentTarget.style.display = "none")}
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0d1636]/85 via-[#0d1636]/35 to-[#0d1636]/20" />
-
-      <div className="relative z-10 flex h-full flex-col justify-between px-6 py-8 lg:px-16 xl:px-24">
-        <nav aria-label="Breadcrumb" className="text-sm text-white/75">
-          <Link to="/" className="hover:text-white">Home</Link>
-          <span className="mx-2">/</span>
-          <span className="text-white">Projects</span>
-        </nav>
-
-        <div
-          className={`pb-4 transition-all duration-1000 ${
-            loaded ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-          }`}
-        >
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#27B5E8]/70 bg-[#27B5E8]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#27B5E8] backdrop-blur">
-            Our Portfolio
-          </span>
-          <h1 className="mt-4 max-w-4xl text-3xl font-extrabold leading-tight text-white drop-shadow-lg sm:text-5xl">
-            Our Projects
-          </h1>
-          <p className="mt-3 max-w-2xl text-base text-white/85 sm:text-lg">
-            Over KES 10 billion in road, water and building works delivered for
-            Kenya’s national authorities, counties and ministries.
-          </p>
-          <div className="mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 2. PORTFOLIO AT A GLANCE                                            */
-/* ------------------------------------------------------------------ */
-function AtAGlance() {
-  const [ref, inView] = useInView(0.3);
-
-  const items = [
-    { end: projects.length, label: "Contracts Listed" },
-    { end: 10, prefix: "KES ", suffix: "B+", label: "Works Delivered" },
-    { end: ongoingCount, label: "Ongoing Projects" },
-    { end: 3, label: "National Road Authorities" },
+  const stats = [
+    { value: projects.length, label: "Contracts listed" },
+    { value: "KES 10B+", label: "Works delivered" },
+    { value: ongoingCount, label: "Ongoing" },
+    { value: 14, label: "Public-sector clients" },
   ];
 
   return (
-    <section className="w-full bg-[#E8EAEE] py-10 sm:py-14">
-      <div
-        ref={ref}
-        className="grid w-full grid-cols-2 gap-y-10 px-6 lg:grid-cols-4 lg:px-16 xl:px-24"
-      >
-        {items.map(({ end, prefix, suffix, label }, i) => (
-          <div
-            key={label}
-            className={`border-[#1B2A5C]/15 px-4 text-center sm:px-8 ${
-              i % 2 === 1 ? "border-l" : ""
-            } ${i % 4 === 0 ? "lg:border-l-0" : "lg:border-l"}`}
-          >
-            <div className="text-4xl font-extrabold tabular-nums text-[#1B2A5C] sm:text-5xl xl:text-6xl">
-              <Counter end={end} prefix={prefix} suffix={suffix} start={inView} />
+    <section className="bg-grid relative overflow-hidden bg-deep text-white">
+      <img
+        src="/media/Road3.webp"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-y-0 right-0 hidden h-full w-1/2 object-cover opacity-40 lg:block"
+        style={{ maskImage: "linear-gradient(90deg, transparent, #000 45%)", WebkitMaskImage: "linear-gradient(90deg, transparent, #000 45%)" }}
+      />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-40 -top-40 h-[480px] w-[480px] rounded-full bg-steel/30 blur-[120px]" />
+
+      <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 lg:px-8 lg:pb-16 lg:pt-10">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-white/55">
+          <Link to="/" viewTransition className="hover:text-white">Home</Link>
+          <ChevronRight className="h-3.5 w-3.5" />
+          <span aria-current="page" className="text-white/85">Projects</span>
+        </nav>
+
+        <Reveal className="mt-14 max-w-3xl">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-cyan" /> Our portfolio
+          </span>
+          <h1 className="mt-6 text-4xl font-medium leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+            Contracts that keep <span className="text-cyan">Kenya moving</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-base font-light leading-relaxed text-white/75 sm:text-lg">
+            Over KES 10 billion in road, water and building works delivered for Kenya’s national
+            authorities, counties and ministries.
+          </p>
+        </Reveal>
+
+        <dl className="mt-12 grid grid-cols-2 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.06] backdrop-blur-xl lg:grid-cols-4">
+          {stats.map(({ value, label }, i) => (
+            <div
+              key={label}
+              className={`px-5 py-5 sm:px-7 ${i % 2 === 1 ? "border-l border-white/10" : ""} ${
+                i >= 2 ? "border-t border-white/10 lg:border-t-0" : ""
+              } ${i === 2 ? "lg:border-l" : ""}`}
+            >
+              <dd className="font-heading text-2xl font-medium tabular-nums sm:text-3xl">{value}</dd>
+              <dt className="mt-1 text-xs text-white/60 sm:text-sm">{label}</dt>
             </div>
-            <div className="mx-auto mt-3 h-0.5 w-8 rounded-full bg-[#27B5E8]" />
-            <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-500 sm:text-sm">
-              {label}
-            </p>
-          </div>
-        ))}
+          ))}
+        </dl>
       </div>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* MODAL: opens when a project card is clicked                         */
+/* PROJECT DETAIL DIALOG                                               */
 /* ------------------------------------------------------------------ */
 function ProjectModal({ project, onClose }) {
   const closeRef = useRef(null);
   const cat = CATEGORIES[project.cat];
   const Icon = cat.icon;
+  const logo = clientLogos[project.client];
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -326,29 +192,21 @@ function ProjectModal({ project, onClose }) {
   ];
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="project-modal-title"
-    >
-      {/* glassy backdrop */}
-      <div
-        className="prj-fade absolute inset-0 bg-[#1B2A5C]/50 backdrop-blur-sm"
-        onClick={onClose}
-      />
+    <div className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+      <div className="prj-fade absolute inset-0 bg-deep/60 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="prj-pop relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white/90 shadow-2xl ring-1 ring-white backdrop-blur-xl">
-        <div className="relative bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0] p-6 pr-16 text-white sm:p-8 sm:pr-20">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold backdrop-blur">
-              <Icon className="h-4 w-4 text-[#27B5E8]" /> {cat.label}
+      <div className="prj-pop relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+        <div className="relative overflow-hidden bg-navy p-7 pr-16 text-white sm:p-9 sm:pr-20">
+          <div aria-hidden="true" className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-cyan/20 blur-2xl" />
+          <div className="relative flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs">
+              <Icon className="h-3.5 w-3.5 text-cyan" /> {cat.label}
             </span>
-            <span className="rounded-full bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1A5FA0]">
+            <span className={`rounded-full px-3 py-1 text-xs ${project.ongoing ? "bg-cyan/20 text-cyan" : "bg-white/10 text-white/70"}`}>
               {project.ongoing ? "Ongoing" : "Completed"}
             </span>
           </div>
-          <h3 id="project-modal-title" className="mt-4 text-xl font-extrabold leading-snug sm:text-2xl">
+          <h3 id="project-modal-title" className="relative mt-4 text-xl font-medium leading-snug sm:text-2xl">
             {project.title}
           </h3>
           <button
@@ -356,35 +214,34 @@ function ProjectModal({ project, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/85 text-[#1B2A5C] shadow-md backdrop-blur transition hover:bg-white hover:shadow-[0_0_18px_rgba(39,181,232,0.7)]"
+            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-navy"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="p-6 sm:p-8">
-          <dl className="grid gap-3 sm:grid-cols-2">
-            {details.map(([label, value]) => (
-              <div key={label} className="rounded-xl bg-[#E4EDF8] p-4">
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-[#1A5FA0]">{label}</dt>
-                <dd className="mt-1 text-sm font-bold text-[#1B2A5C]">{value}</dd>
-              </div>
-            ))}
-          </dl>
+        <div className="p-7 sm:p-9">
+          <div className="flex items-start gap-5">
+            {logo && (
+              <span className="flex h-16 w-20 shrink-0 items-center justify-center rounded-2xl bg-mist p-2">
+                <img src={logo} alt={`${project.client} logo`} className="max-h-full max-w-full object-contain" />
+              </span>
+            )}
+            <dl className="grid flex-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+              {details.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs uppercase tracking-wider text-ink/50">{label}</dt>
+                  <dd className="mt-1 text-sm font-medium text-navy">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
 
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link
-              to={cat.to}
-              onClick={onClose}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#1A5FA0] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1B2A5C] hover:shadow-[0_0_22px_rgba(26,95,160,0.5)]"
-            >
-              View This Service <ArrowRight className="h-4 w-4" />
-            </Link>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-[#1A5FA0]/40 px-5 py-2.5 text-sm font-semibold text-[#1B2A5C] transition hover:bg-[#E4EDF8]"
-            >
+          <div className="mt-8 flex flex-wrap gap-3">
+            <PillLink to={cat.to} onClick={onClose}>
+              View this service <ArrowRight className="h-4 w-4" />
+            </PillLink>
+            <button type="button" onClick={onClose} className={pillClass("outline")}>
               Close
             </button>
           </div>
@@ -395,182 +252,164 @@ function ProjectModal({ project, onClose }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. THE PROJECT BROWSER: filters, sort, glass cards                  */
+/* PROJECT BROWSER: search, filters, sort                              */
 /* ------------------------------------------------------------------ */
-const sortOptions = [
-  { id: "date-desc", label: "Newest first" },
-  { id: "date-asc", label: "Oldest first" },
-];
-
 const statusOptions = [
   { id: "all", label: "All" },
   { id: "ongoing", label: "Ongoing" },
   { id: "completed", label: "Completed" },
 ];
 
+const segBtn = (on) =>
+  `whitespace-nowrap rounded-full px-4 py-2 text-sm transition-all duration-200 ${
+    on ? "bg-navy text-white shadow-sm" : "text-ink/70 hover:bg-white hover:text-navy"
+  }`;
+
 function ProjectBrowser() {
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("all");
   const [sort, setSort] = useState("date-desc");
+  const [query, setQuery] = useState("");
   const [active, setActive] = useState(null);
   const close = useCallback(() => setActive(null), []);
 
   const categoryTabs = [
-    { id: "all", label: "All Projects" },
+    { id: "all", label: "All" },
     ...Object.entries(CATEGORIES).map(([id, c]) => ({ id, label: c.label })),
   ];
-  const countFor = (id) =>
-    id === "all" ? projects.length : projects.filter((p) => p.cat === id).length;
+  const countFor = (id) => (id === "all" ? projects.length : projects.filter((p) => p.cat === id).length);
 
-  const visible = useMemo(() => {
-    const list = projects.filter(
+  const q = query.trim().toLowerCase();
+  const visible = projects
+    .filter(
       (p) =>
         (category === "all" || p.cat === category) &&
-        (status === "all" || (status === "ongoing" ? p.ongoing : !p.ongoing))
-    );
-    const sorters = {
-      "date-desc": (a, b) => b.date.localeCompare(a.date),
-      "date-asc": (a, b) => a.date.localeCompare(b.date),
-    };
-    return [...list].sort(sorters[sort]);
-  }, [category, status, sort]);
+        (status === "all" || (status === "ongoing" ? p.ongoing : !p.ongoing)) &&
+        (!q || p.title.toLowerCase().includes(q) || p.client.toLowerCase().includes(q))
+    )
+    .sort((a, b) => (sort === "date-desc" ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
 
   const reset = () => {
     setCategory("all");
     setStatus("all");
+    setQuery("");
   };
 
   return (
-    <section className="relative w-full overflow-hidden bg-white py-12 sm:py-16">
-      <div className="pointer-events-none absolute -left-24 top-40 h-80 w-80 rounded-full bg-[#27B5E8]/10 blur-3xl" />
-      <div className="pointer-events-none absolute -right-24 bottom-20 h-80 w-80 rounded-full bg-[#1D6FD0]/10 blur-3xl" />
-
-      <div className="relative w-full px-6 lg:px-16 xl:px-24">
-        <SectionHeading
-          eyebrow="Browse the Portfolio"
-          title="Contracts We Have Delivered"
-          intro="Filter by service or status, and select any project for its full details."
+    <section className="bg-white py-20 sm:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeader
+          eyebrow="Browse the portfolio"
+          title="Every contract, in one place"
+          intro="Search by road, town or client, filter by service or status, and select any project for its details."
         />
 
-        {/* FILTER BAR */}
-        <Reveal delay={150}>
-          <div className="mt-10 rounded-2xl bg-[#F5F7FB] p-5 shadow-sm ring-1 ring-slate-200 sm:p-6">
-            <div className="flex flex-wrap gap-2">
+        {/* FILTER BAR (sticks under the navbar while scrolling) */}
+        <div className="sticky top-[76px] z-20 -mx-4 mt-10 bg-white/85 px-4 py-3 backdrop-blur-xl sm:mx-0 sm:rounded-2xl sm:px-0">
+          <div className="flex min-w-0 flex-col gap-3 rounded-2xl bg-mist p-2 ring-1 ring-slate-200/70 lg:flex-row lg:items-center">
+            <label className="relative flex-1">
+              <span className="sr-only">Search projects</span>
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search roads, towns or clients…"
+                className="w-full rounded-full border-0 bg-white py-2.5 pl-11 pr-4 text-sm text-ink outline-none ring-1 ring-slate-200 placeholder:text-ink/40 focus:ring-2 focus:ring-cyan"
+              />
+            </label>
+
+            <div className="flex min-w-0 max-w-full gap-1 overflow-x-auto" role="group" aria-label="Service">
               {categoryTabs.map(({ id, label }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setCategory(id)}
-                  aria-pressed={category === id}
-                  className={`${pillBase} ${category === id ? pillOn : pillOff}`}
-                >
-                  {label} <span className="opacity-70">({countFor(id)})</span>
+                <button key={id} type="button" onClick={() => setCategory(id)} aria-pressed={category === id} className={segBtn(category === id)}>
+                  {label} <span className="opacity-60">{countFor(id)}</span>
                 </button>
               ))}
             </div>
 
-            <div className="mt-5 flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="mr-1 text-sm font-bold text-[#1B2A5C]">Status</span>
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <div className="flex gap-1" role="group" aria-label="Status">
                 {statusOptions.map(({ id, label }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setStatus(id)}
-                    aria-pressed={status === id}
-                    className={`${pillBase} ${status === id ? pillOn : pillOff}`}
-                  >
+                  <button key={id} type="button" onClick={() => setStatus(id)} aria-pressed={status === id} className={segBtn(status === id)}>
                     {label}
                   </button>
                 ))}
               </div>
-
-              <div className="flex items-center gap-3">
-                <label htmlFor="sort" className="text-sm font-bold text-[#1B2A5C]">
-                  Sort by
-                </label>
+              <label className="ml-auto">
+                <span className="sr-only">Sort by</span>
                 <select
-                  id="sort"
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
-                  className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#1B2A5C] outline-none transition focus:border-[#1A5FA0] focus:ring-2 focus:ring-[#27B5E8]/40"
+                  className="rounded-full border-0 bg-white px-4 py-2 text-sm text-navy outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-cyan"
                 >
-                  {sortOptions.map(({ id, label }) => (
-                    <option key={id} value={id}>{label}</option>
-                  ))}
+                  <option value="date-desc">Newest</option>
+                  <option value="date-asc">Oldest</option>
                 </select>
-              </div>
+              </label>
             </div>
           </div>
-        </Reveal>
+        </div>
 
-        <p className="mt-6 text-sm font-semibold text-slate-500" aria-live="polite">
+        <p className="mt-6 text-sm text-ink/55" aria-live="polite">
           Showing {visible.length} of {projects.length} projects
         </p>
 
-        {/* CARDS */}
         {visible.length === 0 ? (
-          <div className="mt-8 flex flex-col items-center rounded-2xl bg-[#F5F7FB] px-6 py-14 text-center ring-1 ring-slate-200">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#27B5E8]/20">
-              <Search className="h-7 w-7 text-[#1A5FA0]" />
+          <div className="mt-6 flex flex-col items-center rounded-3xl bg-mist px-6 py-16 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-steel shadow-sm">
+              <Search className="h-6 w-6" />
             </span>
-            <h3 className="mt-4 text-lg font-bold text-[#1B2A5C]">No projects match these filters</h3>
-            <p className="mt-1 text-sm text-slate-500">Try a different status or service.</p>
-            <button
-              type="button"
-              onClick={reset}
-              className="mt-5 rounded-lg bg-[#1A5FA0] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1B2A5C] hover:shadow-[0_0_22px_rgba(26,95,160,0.5)]"
-            >
-              Show All Projects
+            <h3 className="mt-4 text-lg font-medium text-navy">No projects match</h3>
+            <p className="mt-1 text-sm text-ink/60">Try a different search, service or status.</p>
+            <button type="button" onClick={reset} className={pillClass("solid", "mt-6")}>
+              Show all projects
             </button>
           </div>
         ) : (
-          <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {visible.map((p, i) => {
+          <ul className="mt-4 border-t border-slate-200">
+            {visible.map((p) => {
               const cat = CATEGORIES[p.cat];
               const Icon = cat.icon;
+              const logo = clientLogos[p.client];
               return (
-                <Reveal key={p.id} delay={(i % 3) * 100} className="h-full">
+                <li key={p.id}>
                   <button
                     type="button"
                     onClick={() => setActive(p)}
                     aria-haspopup="dialog"
-                    className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white/70 p-6 text-left shadow-md ring-1 ring-slate-200 backdrop-blur-xl transition-all duration-500 ease-out
-                      hover:z-20 hover:-translate-y-3 hover:scale-[1.05] hover:bg-white/90 hover:ring-2 hover:ring-[#27B5E8]/60
-                      hover:shadow-[0_25px_70px_rgba(29,111,208,0.3),0_0_45px_rgba(39,181,232,0.45)]
-                      focus:outline-none focus-visible:ring-2 focus-visible:ring-[#27B5E8]"
+                    className="group grid w-full grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-slate-200 py-5 text-left transition-colors hover:bg-mist focus:outline-none focus-visible:bg-mist sm:grid-cols-[6.5rem_auto_1fr_auto] sm:gap-6 sm:px-4"
                   >
-                    <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#1D6FD0] to-[#27B5E8]" />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/70 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-
-                    <div className="relative flex flex-1 flex-col">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="inline-flex items-center gap-2 rounded-full bg-[#E4EDF8] px-3 py-1.5 text-xs font-bold text-[#1A5FA0]">
-                          <Icon className="h-4 w-4" /> {cat.label}
-                        </span>
-                        <span className={statusPill(p.ongoing)}>
-                          {p.ongoing ? "Ongoing" : "Completed"}
-                        </span>
-                      </div>
-
-                      <h3 className="mt-4 flex-1 text-base font-bold leading-snug text-[#1B2A5C]">
+                    <span className="hidden font-heading text-sm tabular-nums text-ink/45 sm:block">{fmtDate(p.date)}</span>
+                    <span className="flex h-12 w-14 items-center justify-center rounded-xl bg-white p-1.5 ring-1 ring-slate-200">
+                      {logo ? (
+                        <img src={logo} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+                      ) : (
+                        <Icon className="h-5 w-5 text-steel" />
+                      )}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[15px] leading-snug text-ink transition-colors group-hover:text-steel sm:text-base">
                         {p.title}
-                      </h3>
-
-                      <div className="mt-5 border-t border-slate-200 pt-4">
-                        <p className="text-sm font-semibold text-slate-600">{p.client}</p>
-                        <p className="text-xs text-slate-500">Awarded {fmtDate(p.date)}</p>
-                      </div>
-
-                      <span className="mt-5 block w-full rounded-lg bg-[#1A5FA0] px-5 py-3 text-center text-sm font-semibold text-white shadow-sm transition-all duration-300 group-hover:bg-[#1B2A5C] group-hover:shadow-[0_0_22px_rgba(26,95,160,0.55)]">
-                        View Details
                       </span>
-                    </div>
+                      <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink/55">
+                        <span>{p.client}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Icon className="h-3.5 w-3.5" /> {cat.label}
+                        </span>
+                        <span aria-hidden="true" className="sm:hidden">·</span>
+                        <span className="sm:hidden">{fmtDate(p.date)}</span>
+                        {p.ongoing && (
+                          <span className="rounded-full bg-cyan/15 px-2 py-0.5 text-[11px] font-medium text-[#0a7fae]">Ongoing</span>
+                        )}
+                      </span>
+                    </span>
+                    <ArrowUpRight className="h-5 w-5 text-ink/30 transition-all duration-300 group-hover:rotate-45 group-hover:text-steel" />
                   </button>
-                </Reveal>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
       </div>
 
@@ -580,86 +419,99 @@ function ProjectBrowser() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 4. GROWTH OVER TIME                                                 */
+/* GROWTH OVER TIME (single-series bar chart + portfolio split)        */
 /* ------------------------------------------------------------------ */
 function GrowthOverTime() {
   const [ref, inView] = useInView(0.3);
+  const [hover, setHover] = useState(null);
   const max = Math.max(...growth.map((g) => g.value));
 
   return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#EEF3FA] via-[#F5F7FB] to-[#E4EDF8] py-12 sm:py-16">
-      <div className="pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full bg-[#27B5E8]/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-[#1D6FD0]/15 blur-3xl" />
-
-      <div className="relative w-full px-6 lg:px-16 xl:px-24">
-        <SectionHeading
-          eyebrow="Track Record"
-          title="Growth Over Time"
-          intro="Cumulative value of works executed from 2008 to 2022, in KES millions, showing steady growth in contract capacity."
+    <section className="bg-mist py-24 sm:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeader
+          eyebrow="Track record"
+          title="Growth over time"
+          intro="Cumulative value of works executed, 2008 to 2022, in KES millions."
         />
 
-        <div ref={ref} className="mt-10 grid gap-8 lg:grid-cols-[1.7fr_1fr]">
+        <div ref={ref} className="mt-12 grid gap-5 lg:grid-cols-[1.7fr_1fr]">
           {/* BAR CHART */}
-          <Reveal>
-            <div className="h-full rounded-3xl bg-white/70 p-6 shadow-md ring-1 ring-white backdrop-blur-xl sm:p-8">
-              <div className="flex h-72 items-end gap-3 border-b-2 border-[#1B2A5C]/30 sm:gap-6">
-                {growth.map((g, i) => (
-                  <div key={g.label} className="flex h-full flex-1 flex-col items-center justify-end">
-                    <span className="mb-2 text-[11px] font-bold text-[#1B2A5C] sm:text-sm">
-                      {fmtM(g.value)}
-                    </span>
+          <figure className="rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(27,42,92,0.08)] sm:p-8">
+            <figcaption className="text-sm font-medium text-navy">Cumulative works executed (KES millions)</figcaption>
+            <div className="relative mt-6 flex h-72 items-end gap-3 border-b border-slate-200 sm:gap-6">
+              {/* recessive gridlines */}
+              {[0.25, 0.5, 0.75].map((f) => (
+                <span key={f} aria-hidden="true" className="absolute inset-x-0 border-t border-dashed border-slate-100" style={{ bottom: `${f * 85}%` }} />
+              ))}
+              {growth.map((g, i) => {
+                const last = i === growth.length - 1;
+                return (
+                  <div
+                    key={g.label}
+                    className="relative flex h-full flex-1 cursor-default flex-col items-center justify-end"
+                    onMouseEnter={() => setHover(i)}
+                    onMouseLeave={() => setHover(null)}
+                    onFocus={() => setHover(i)}
+                    onBlur={() => setHover(null)}
+                    tabIndex={0}
+                    aria-label={`${g.label}: ${fmtM(g.value)}`}
+                  >
+                    {(hover === i || (hover === null && last)) && (
+                      <span className="absolute z-10 -translate-y-2 whitespace-nowrap rounded-lg bg-navy px-2.5 py-1.5 text-xs font-medium text-white shadow-lg" style={{ bottom: `${(g.value / max) * 85}%` }}>
+                        {fmtM(g.value)}
+                      </span>
+                    )}
                     <div
-                      className="w-full max-w-[90px] rounded-t-xl bg-gradient-to-t from-[#1A5FA0] to-[#27B5E8] shadow-[0_0_18px_rgba(39,181,232,0.35)] transition-all duration-[1600ms] ease-out motion-reduce:transition-none"
-                      style={{
-                        height: inView ? `${(g.value / max) * 80}%` : "0%",
-                        transitionDelay: `${i * 200}ms`,
-                      }}
+                      className={`w-full max-w-[72px] rounded-t transition-all duration-[1400ms] ease-out motion-reduce:transition-none ${
+                        hover === i || (hover === null && last) ? "bg-steel" : "bg-steel/70"
+                      }`}
+                      style={{ height: inView ? `${(g.value / max) * 85}%` : "0%", transitionDelay: `${i * 150}ms` }}
                     />
                   </div>
-                ))}
-              </div>
-              <div className="mt-3 flex gap-3 sm:gap-6">
-                {growth.map((g) => (
-                  <span key={g.label} className="flex-1 text-center text-[11px] font-semibold text-slate-500 sm:text-sm">
-                    {g.label}
-                  </span>
-                ))}
-              </div>
+                );
+              })}
             </div>
-          </Reveal>
+            <div className="mt-3 flex gap-3 sm:gap-6">
+              {growth.map((g) => (
+                <span key={g.label} className="flex-1 text-center text-[11px] text-ink/55 sm:text-sm">{g.label}</span>
+              ))}
+            </div>
+
+            {/* table view for screen readers */}
+            <div className="sr-only">
+            <table>
+              <caption>Cumulative value of works executed, KES millions</caption>
+              <thead><tr><th>Period</th><th>Value</th></tr></thead>
+              <tbody>
+                {growth.map((g) => (
+                  <tr key={g.label}><td>{g.label}</td><td>{fmtM(g.value)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            </div>
+          </figure>
 
           {/* PORTFOLIO SPLIT */}
-          <Reveal from="right" delay={200} duration={1400}>
-            <div className="h-full rounded-3xl bg-white/70 p-6 shadow-md ring-1 ring-white backdrop-blur-xl sm:p-8">
-              <h3 className="text-xl font-bold text-[#1B2A5C]">Portfolio by Value</h3>
-              <div className="mt-3 h-1 w-12 rounded-full bg-[#27B5E8]" />
-
-              <div className="mt-6 flex h-5 w-full overflow-hidden rounded-full bg-slate-200">
-                {split.map((s, i) => (
-                  <div
-                    key={s.label}
-                    className={`h-full transition-all duration-[1600ms] ease-out motion-reduce:transition-none ${s.bar}`}
-                    style={{
-                      width: inView ? `${s.pct}%` : "0%",
-                      transitionDelay: `${i * 300}ms`,
-                    }}
-                  />
-                ))}
-              </div>
-
-              <ul className="mt-6 space-y-4">
-                {split.map((s) => (
-                  <li key={s.label} className="flex items-center justify-between gap-4">
-                    <span className="flex items-center gap-3 text-sm font-semibold text-[#1B2A5C]">
-                      <span className={`h-3 w-3 rounded-full ${s.dot}`} />
-                      {s.label}
-                    </span>
-                    <span className="text-2xl font-extrabold text-[#1D6FD0]">{s.pct}%</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
+          <div className="rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(27,42,92,0.08)] sm:p-8">
+            <h3 className="text-sm font-medium text-navy">Portfolio by value</h3>
+            <ul className="mt-8 space-y-7">
+              {split.map((s, i) => (
+                <li key={s.label}>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="text-sm text-ink/75">{s.label}</span>
+                    <span className="font-heading text-2xl font-medium text-navy">{s.pct}%</span>
+                  </div>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-mist">
+                    <div
+                      className="h-full rounded-full bg-steel transition-all duration-[1400ms] ease-out motion-reduce:transition-none"
+                      style={{ width: inView ? `${s.pct}%` : "0%", transitionDelay: `${i * 200}ms` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>
@@ -667,88 +519,23 @@ function GrowthOverTime() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 5. DELIVERED FOR                                                    */
+/* CLIENT LOGO WALL                                                    */
 /* ------------------------------------------------------------------ */
-function ClientLogo({ short, initials, logo }) {
-  const [failed, setFailed] = useState(false);
-
-  return (
-    <div className="flex h-16 items-center justify-center">
-      {failed ? (
-        <div className="flex h-16 w-full items-center justify-center rounded-xl bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0] text-lg font-extrabold tracking-wide text-white">
-          {initials}
-        </div>
-      ) : (
-        <img
-          src={logo}
-          alt={`${short} logo`}
-          loading="lazy"
-          onError={() => setFailed(true)}
-          className="h-16 w-auto max-w-full object-contain"
-        />
-      )}
-    </div>
-  );
-}
-
 function DeliveredFor() {
+  const names = Object.keys(clientLogos);
   return (
-    <section className="w-full bg-white py-12 sm:py-16">
-      <div className="w-full px-6 lg:px-16 xl:px-24">
-        <SectionHeading
-          eyebrow="Our Clients"
-          title="Delivered For"
-          intro="Road authorities, county governments, ministries and institutions across Kenya."
-        />
-
-        <div className="mt-10 flex flex-wrap justify-center gap-5">
-          {clients.map(({ short, initials, full, logo }, i) => (
-            <Reveal
-              key={short}
-              delay={(i % 7) * 90}
-              className="basis-[calc(50%-0.625rem)] sm:basis-[calc(33.333%-0.85rem)] md:basis-[calc(25%-0.95rem)] xl:basis-[calc(14.2857%-1.1rem)]"
-            >
-              <div className="h-full rounded-2xl bg-[#F5F7FB] p-5 text-center ring-1 ring-slate-200 transition-all duration-300 hover:-translate-y-1.5 hover:bg-white hover:ring-[#27B5E8]/60 hover:shadow-[0_14px_40px_rgba(26,95,160,0.25)]">
-                <ClientLogo short={short} initials={initials} logo={logo} />
-                <p className="mt-4 text-sm font-bold leading-snug text-[#1B2A5C]">{short}</p>
-                <p className="mt-1 text-[11px] leading-snug text-slate-500">{full}</p>
-              </div>
-            </Reveal>
+    <section className="bg-white py-24 sm:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeader center eyebrow="Our clients" title="Delivered for" intro="Road authorities, county governments, ministries and institutions across Kenya." />
+        <ul className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-slate-200/70 ring-1 ring-slate-200/70 sm:grid-cols-3 lg:grid-cols-7">
+          {names.map((name) => (
+            <li key={name} className="group flex flex-col items-center justify-center gap-3 bg-white px-4 py-7 text-center transition-colors hover:bg-mist">
+              <img src={clientLogos[name]} alt={`${name} logo`} loading="lazy" className="h-14 w-auto max-w-[130px] object-contain transition-transform duration-300 group-hover:scale-110" />
+              <span className="text-xs leading-snug text-ink/60">{name}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 6. CALL TO ACTION                                                   */
-/* ------------------------------------------------------------------ */
-function CallToAction() {
-  return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-r from-[#E4EDF8] via-[#F5F7FB] to-[#E4EDF8] py-8 sm:py-10">
-      <div className="pointer-events-none absolute -left-20 -top-20 h-60 w-60 rounded-full bg-[#27B5E8]/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-20 h-60 w-60 rounded-full bg-[#1D6FD0]/10 blur-3xl" />
-
-      <Reveal className="relative flex flex-col items-center justify-center gap-5 px-4 text-center sm:px-6 lg:flex-row lg:gap-10">
-        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:whitespace-nowrap lg:text-3xl">
-          Have a project in mind? Let’s talk.
-        </h2>
-        <div className="flex flex-col items-center gap-3 sm:flex-row">
-          <Link
-            to="/contact?type=quote#enquiry-form"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1A5FA0] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#1B2A5C] hover:shadow-[0_0_24px_rgba(26,95,160,0.5)] sm:w-auto"
-          >
-            Request a Quote <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link
-            to="/contact"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#1A5FA0]/50 bg-white/60 px-7 py-3 text-sm font-semibold text-[#1B2A5C] backdrop-blur transition hover:bg-[#1A5FA0] hover:text-white hover:shadow-[0_0_24px_rgba(26,95,160,0.4)] sm:w-auto"
-          >
-            <CalendarCheck className="h-4 w-4" /> Contact Us
-          </Link>
-        </div>
-      </Reveal>
     </section>
   );
 }
@@ -758,27 +545,19 @@ function CallToAction() {
 /* ------------------------------------------------------------------ */
 export default function Projects() {
   return (
-    <div className="overflow-x-hidden bg-white text-slate-800">
-      {/* modal animations */}
+    <div className="overflow-x-hidden bg-white">
       <style>{`
         @keyframes prjFade { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes prjPop {
-          from { opacity: 0; transform: translateY(24px) scale(0.94); }
-          to   { opacity: 1; transform: none; }
-        }
+        @keyframes prjPop { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
         .prj-fade { animation: prjFade 0.25s ease-out both; }
         .prj-pop  { animation: prjPop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-        @media (prefers-reduced-motion: reduce) {
-          .prj-fade, .prj-pop { animation: none; }
-        }
+        @media (prefers-reduced-motion: reduce) { .prj-fade, .prj-pop { animation: none; } }
       `}</style>
-
       <Hero />
-      <AtAGlance />
       <ProjectBrowser />
       <GrowthOverTime />
       <DeliveredFor />
-      <CallToAction />
+      <CtaBand title="Have a project in mind?" />
     </div>
   );
 }

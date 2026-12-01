@@ -1,5 +1,6 @@
 
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -16,10 +17,29 @@ import BuildingStructures from "./pages/BuildingStructures";
 import Careers from "./pages/Careers";
 import "./index.css";
 
+/* New page → start at the top; a link with #section → scroll to that section */
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      // wait a moment so the new page has rendered
+      const t = setTimeout(() => {
+        document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: "start" });
+      }, 80);
+      return () => clearTimeout(t);
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname, hash]);
+
+  return null;
+}
+
 function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-white text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-white">
+      <ScrollManager />
+      <div className="min-h-screen bg-white text-ink">
         <Navbar />
 
         <main>

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Truck,
@@ -7,539 +7,156 @@ import {
   Zap,
   ArrowRight,
   PhoneCall,
-  CalendarCheck,
   CheckCircle2,
   Layers,
-  Filter,
-  Camera,
+  MapPin,
+  Factory,
+  Shovel,
+  Container,
+  Droplet,
+  Car,
+  PaintRoller,
 } from "lucide-react";
+import { PillLink, PillAnchor, Reveal } from "../components/ui";
+import { SplitHero, SectionHeader, OfferGrid, CtaBand } from "../components/sections";
 
-/*
-  ------------------------------------------------------------------
-  COLORS (From Gragab Profile & Brand Guidelines)
-  ------------------------------------------------------------------
-  Primary Navy   : #1B2A5C (Text headers, dark backgrounds, high contrast)
-  Steel Blue     : #1A5FA0 (Brand secondary, primary action buttons, borders)
-  Cyan Accent    : #27B5E8 (Glows, active indicators, highlights)
-  Bright Blue    : #1D6FD0 (Gradient stops, emphasis icons, values)
-  Off-White      : #F5F7FB (Card fills, background section overlays)
-  Soft Blue Tint : #EEF3FA / #E4EDF8 (Subtle card backgrounds, badges)
-  ------------------------------------------------------------------
-*/
+/* PLANT, EQUIPMENT & MACHINERY: fleet list from the company profile */
 
-// Hero image asset path
-const HERO_IMAGE = "/Equipment2.jpeg";
+const HIRE_LINK = "/contact?type=quote#enquiry-form";
 
-// 5 Machinery at work image paths (Replace with your actual public image filenames)
-const machineryImages = [
-  {
-    src: "/Equipment.jpeg",
-    alt: "Asphalt Mixing Plant in Operation",
-    title: "Asphalt Production",
-    subtitle: "In-House Plant",
-  },
-  {
-    src: "/Equipment2.jpeg",
-    alt: "Motor Grader Clearing Road Bed",
-    title: "Road Formation",
-    subtitle: "Grading & Levelling",
-  },
-  {
-    src: "/Equipment3.jpeg",
-    alt: "Hydraulic Excavator Drainage Trenching",
-    title: "Deep Excavation",
-    subtitle: "Drainage & Trenching",
-  },
-  {
-    src: "/Equipment4.jpeg",
-    alt: "Vibratory Roller Pavement Compaction",
-    title: "Layer Compaction",
-    subtitle: "Pavement Rolling",
-  },
-  {
-    src: "/Truck.jpeg",
-    alt: "18-Tonne Tipper Materials Haulage",
-    title: "Materials Haulage",
-    subtitle: "18-Tonne Tippers",
-  },
+const categories = [
+  { id: "all", name: "All" },
+  { id: "asphalt", name: "Asphalt & paving" },
+  { id: "earthworks", name: "Earthworks" },
+  { id: "compaction", name: "Compaction & concrete" },
+  { id: "haulage", name: "Haulage & support" },
 ];
 
-/* ------------------------------------------------------------------ */
-/* DATA (Extracted directly from Gragab Profile - Plant & Equipment)   */
-/* ------------------------------------------------------------------ */
-
-const equipmentCategories = [
-  { id: "all", name: "All Machinery" },
-  { id: "asphalt", name: "Asphalt & Paving" },
-  { id: "earthworks", name: "Earthworks & Grading" },
-  { id: "compaction", name: "Compaction & Concrete" },
-  { id: "haulage", name: "Haulage & Support" },
+const fleet = [
+  { category: "asphalt", qty: 2, name: "Asphalt Mixing Plants (120 t/hr + 60 t/hr)", specs: "High-capacity production for bitumen road works", use: "In-house asphalt production", hire: false, icon: Factory },
+  { category: "asphalt", qty: 2, name: "Bitumen Distributors", specs: "Spray bar systems for tack coat and surface dressing", use: "Surface dressing and bitumen spray works", hire: true, icon: Droplet },
+  { category: "asphalt", qty: 1, name: "Chipping Spreader", specs: "Even aggregate spreading for chip sealing", use: "Surface dressing chip application", hire: true, icon: Layers },
+  { category: "asphalt", qty: 1, name: "Road Marking Machine", specs: "Thermoplastic and cold-paint line application", use: "Road marking and safety works", hire: true, icon: PaintRoller },
+  { category: "earthworks", qty: 1, name: "Motor Grader", specs: "Blade control for road formation and sub-grade grading", use: "Road formation and maintenance", hire: true, icon: Truck },
+  { category: "earthworks", qty: 3, name: "Hydraulic Excavators", specs: "Bulk earthworks and deep excavation", use: "Earthworks, drainage and foundations", hire: true, icon: Shovel },
+  { category: "earthworks", qty: 1, name: "D6 Dozer", specs: "Crawler tractor for site clearing and bulk earthmoving", use: "Bulk earthworks and road clearing", hire: true, icon: Truck },
+  { category: "earthworks", qty: 2, name: "Backhoes (TLBs)", specs: "Loader-backhoe for pipe laying and trenching", use: "Trenching, sewerage and water pipe laying", hire: true, icon: Shovel },
+  { category: "compaction", qty: 1, name: "Concrete Batching Plant", specs: "Controlled batching for structural and building concrete", use: "Building works and concrete structures", hire: false, icon: Factory },
+  { category: "compaction", qty: 1, name: "Steel Roller", specs: "Vibratory compaction for sub-base and base layers", use: "Compaction of road pavement layers", hire: true, icon: Truck },
+  { category: "compaction", qty: 1, name: "Pneumatic Tyre Roller (PTR)", specs: "Kneading compaction for asphalt surface finish", use: "Asphalt surface compaction", hire: true, icon: Truck },
+  { category: "haulage", qty: 15, name: "18-Tonne Tipper Trucks", specs: "Tippers for stone, aggregate and muck hauling", use: "Materials haulage for roads, buildings and water", hire: true, icon: Container },
+  { category: "haulage", qty: 1, name: "Water Bowser", specs: "Tanker for compaction moisture and dust control", use: "Dust suppression and compaction moisture", hire: true, icon: Droplet },
+  { category: "haulage", qty: 14, name: "Support & Supervision Vehicles", specs: "4x4 Land Cruisers, double cabs and 3-tonne Canters", use: "Site supervision and logistics", hire: false, icon: Car },
 ];
 
-const fleetData = [
-  {
-    category: "asphalt",
-    qty: 2,
-    name: "Asphalt Mixing Plants (120 t/hr + 60 t/hr)",
-    specs: "High-capacity continuous production for bitumen road works",
-    relevance: "Bitumen road works in-house asphalt production",
-    hireStatus: "In-House & Supply",
-    icon: Wrench,
-  },
-  {
-    category: "asphalt",
-    qty: 2,
-    name: "Bitumen Distributors",
-    specs: "Precision spray bar systems for tack coat & surface dressing",
-    relevance: "Surface dressing and bitumen spray works",
-    hireStatus: "Available for Hire",
-    icon: Zap,
-  },
-  {
-    category: "asphalt",
-    qty: 1,
-    name: "Chipping Spreader",
-    specs: "Uniform aggregate spreading for chip sealing",
-    relevance: "Surface dressing chip application",
-    hireStatus: "Available for Hire",
-    icon: Layers,
-  },
-  {
-    category: "asphalt",
-    qty: 1,
-    name: "Road Marking Machine",
-    specs: "Thermoplastic and cold-paint line application",
-    relevance: "Road marking and safety furniture installation",
-    hireStatus: "Available for Hire",
-    icon: CheckCircle2,
-  },
-  {
-    category: "earthworks",
-    qty: 1,
-    name: "Motor Grader",
-    specs: "Precision blade control for road formation & sub-grade grading",
-    relevance: "Road formation and maintenance",
-    hireStatus: "Available for Hire",
-    icon: Truck,
-  },
-  {
-    category: "earthworks",
-    qty: 3,
-    name: "Heavy Hydraulic Excavators",
-    specs: "High-breakout force for bulk earthworks & deep excavation",
-    relevance: "Earthworks, drainage, and foundations",
-    hireStatus: "Available for Hire",
-    icon: Truck,
-  },
-  {
-    category: "earthworks",
-    qty: 1,
-    name: "Dozer D6",
-    specs: "Heavy-duty crawler tractor for site clearing & bulk earthmoving",
-    relevance: "Bulk earthworks and road clearing",
-    hireStatus: "Available for Hire",
-    icon: Truck,
-  },
-  {
-    category: "earthworks",
-    qty: 2,
-    name: "Backhoes (TLBs)",
-    specs: "Dual-purpose loader-backhoe for pipe laying & trenching",
-    relevance: "Trenching, sewerage, and water pipe laying",
-    hireStatus: "Available for Hire",
-    icon: Truck,
-  },
-  {
-    category: "compaction",
-    qty: 1,
-    name: "Concrete Batching Plant",
-    specs: "Controlled automated batching for structural & building concrete",
-    relevance: "Building works and concrete structures",
-    hireStatus: "In-House Operational",
-    icon: Wrench,
-  },
-  {
-    category: "compaction",
-    qty: 1,
-    name: "Heavy Steel Roller",
-    specs: "Vibratory compaction for sub-base & base course layers",
-    relevance: "Compaction of road pavement layers",
-    hireStatus: "Available for Hire",
-    icon: Truck,
-  },
-  {
-    category: "compaction",
-    qty: 1,
-    name: "Pneumatic Tyre Roller (PTR)",
-    specs: "Kneading compaction action for asphalt surface finish",
-    relevance: "Asphalt surface compaction",
-    hireStatus: "Available for Hire",
-    icon: Truck,
-  },
-  {
-    category: "haulage",
-    qty: 15,
-    name: "18-Tonne Tipper Trucks",
-    specs: "Heavy payload tippers for bulk stone, aggregate & muck hauling",
-    relevance: "Materials haulage - roads, buildings, and water",
-    hireStatus: "Available for Hire",
-    icon: Truck,
-  },
-  {
-    category: "haulage",
-    qty: 1,
-    name: "Water Bowser",
-    specs: "High-capacity tank for compaction moisture & dust control",
-    relevance: "Dust suppression & compaction moisture control",
-    hireStatus: "Available for Hire",
-    icon: Truck,
-  },
-  {
-    category: "haulage",
-    qty: 14,
-    name: "Support & Supervision Fleet",
-    specs: "4x4 Landcruisers, double cabs & 3-tonne Canter logistics units",
-    relevance: "Site supervision, logistics, and rapid project management",
-    hireStatus: "In-House Operational",
-    icon: Truck,
-  },
-];
+const totalUnits = fleet.reduce((sum, f) => sum + f.qty, 0);
 
 const valueProps = [
-  {
-    icon: ShieldCheck,
-    title: "100% In-House Fleet",
-    text: "Zero reliance on hired plant guarantees no supply chain bottlenecks, rapid mobilization, and strict delivery timelines across all sites.",
-  },
-  {
-    icon: Wrench,
-    title: "Dual Asphalt Production",
-    text: "Our twin asphalt mixing plants (120 t/hr + 60 t/hr) situated on Old Mombasa Road ensure continuous bitumen supply for high-volume road projects.",
-  },
-  {
-    icon: Zap,
-    title: "Commercial Plant Hire",
-    text: "We lease out our premium heavy machinery—from tippers to excavators and rollers—with qualified operators for third-party civil contracts.",
-  },
-  {
-    icon: CheckCircle2,
-    title: "Centralized Logistics Hub",
-    text: "Strategically stationed at our owned yard along Old Mombasa Road, opposite JKIA, allowing fast deployment along major transit corridors.",
-  },
+  { icon: ShieldCheck, title: "Our Own Fleet", text: "No reliance on hired plant, so there are no supply bottlenecks and crews mobilise quickly." },
+  { icon: Wrench, title: "Two Asphalt Plants", text: "120 t/hr and 60 t/hr mixing plants keep bitumen supply steady on high-volume road projects." },
+  { icon: Zap, title: "Plant Hire", text: "Tippers, excavators, rollers and more are available for hire, with qualified operators." },
+  { icon: MapPin, title: "Central Yard", text: "Stationed at our own yard on Old Mombasa Road, opposite JKIA, close to major transport corridors." },
+];
+
+// Photos of Gragab's own machinery (captions describe what each photo shows)
+const gallery = [
+  { src: "/media/Equipment2.webp", alt: "Gragab Agencies Hitachi excavator on site", title: "Bulk earthworks", tag: "Excavator", span: "md:col-span-2 md:row-span-2" },
+  { src: "/media/Equipment4.webp", alt: "Motor grader at the Gragab Agencies yard", title: "Road formation", tag: "Motor grader", span: "" },
+  { src: "/media/sprayer.webp", alt: "Bitumen distributor spraying a road surface", title: "Surface dressing", tag: "Bitumen distributor", span: "md:row-span-2" },
+  { src: "/media/Equipment3.webp", alt: "Excavator working beside a trench", title: "Excavation & trenching", tag: "Excavator", span: "" },
+  { src: "/media/Equipment.webp", alt: "Wheel loader on a murram site", title: "Loading & earthmoving", tag: "Wheel loader", span: "md:col-span-2" },
 ];
 
 /* ------------------------------------------------------------------ */
-/* HELPERS & ANIMATIONS                                                */
+/* FLEET INVENTORY                                                     */
 /* ------------------------------------------------------------------ */
+const segBtn = (on) =>
+  `whitespace-nowrap rounded-full px-4 py-2 text-sm transition-all duration-200 ${
+    on ? "bg-navy text-white shadow-sm" : "text-ink/70 hover:bg-white hover:text-navy"
+  }`;
 
-function useInView(threshold = 0.15) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
-function Reveal({
-  children,
-  from = "up",
-  far = false,
-  delay = 0,
-  duration = 1000,
-  className = "",
-}) {
-  const [ref, inView] = useInView(0.15);
-  const hidden =
-    from === "right"
-      ? far
-        ? "translate-x-72 opacity-0"
-        : "translate-x-28 opacity-0"
-      : "translate-y-8 opacity-0";
+function FleetInventory() {
+  const [active, setActive] = useState("all");
+  const list = active === "all" ? fleet : fleet.filter((f) => f.category === active);
+  const count = (id) => (id === "all" ? fleet.length : fleet.filter((f) => f.category === id).length);
 
   return (
-    <div
-      ref={ref}
-      style={{
-        transitionDelay: `${delay}ms`,
-        transitionDuration: `${duration}ms`,
-      }}
-      className={`transition-all ease-out motion-reduce:transition-none ${
-        inView ? "translate-x-0 translate-y-0 opacity-100" : hidden
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
-function SectionHeading({ eyebrow, title, intro }) {
-  return (
-    <Reveal className="text-center">
-      <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#1A5FA0]">
-        {eyebrow}
-      </span>
-      <h2 className="mt-2 text-3xl font-extrabold text-[#1B2A5C] sm:text-4xl">
-        {title}
-      </h2>
-      <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
-      {intro && (
-        <p className="mx-auto mt-5 max-w-3xl text-slate-600 sm:text-base">
-          {intro}
-        </p>
-      )}
-    </Reveal>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 1. HERO SECTION                                                     */
-/* ------------------------------------------------------------------ */
-function Hero() {
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => setLoaded(true), []);
-
-  return (
-    <section className="relative h-[60vh] max-h-[640px] min-h-[380px] overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
-      <img
-        src={HERO_IMAGE}
-        alt="Gragab Agencies Equipment Fleet"
-        onError={(e) => (e.currentTarget.style.display = "none")}
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0d1636]/90 via-[#0d1636]/45 to-[#0d1636]/25" />
-
-      <div className="relative z-10 flex h-full flex-col justify-between px-6 py-8 lg:px-16 xl:px-24">
-        {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="text-sm font-medium text-white/80">
-          <Link to="/" className="transition hover:text-white hover:underline">
-            Home
-          </Link>
-          <span className="mx-2 text-white/50">/</span>
-          <span className="text-[#27B5E8]">Plant & Equipment Fleet</span>
-        </nav>
-
-        {/* Hero Title & Badge */}
-        <div
-          className={`pb-4 transition-all duration-1000 ${
-            loaded ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-          }`}
-        >
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#27B5E8]/70 bg-[#27B5E8]/15 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#27B5E8] backdrop-blur-md shadow-sm">
-            <Truck className="h-4 w-4 text-[#27B5E8]" /> Owned Fleet & Commercial Machinery Hire
-          </span>
-          <h1 className="mt-4 max-w-4xl text-3xl font-extrabold leading-tight text-white drop-shadow-md sm:text-5xl">
-            Plant, Equipment & Machinery Fleet
-          </h1>
-          <div className="mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 2. VALUE PROPOSITIONS                                               */
-/* ------------------------------------------------------------------ */
-function ValueProps() {
-  return (
-    <section className="w-full bg-white py-12 sm:py-16">
-      <div className="mx-auto max-w-[1300px] px-4 sm:px-6">
-        <SectionHeading
-          eyebrow="Fleet Advantage"
-          title="In-House Production & Machinery Lease Solutions"
-          intro="Gragab Agencies owns and operates a complete fleet of heavy construction machinery stationed along Old Mombasa Road, providing total operational independence and client hire availability."
+    <section className="bg-mist py-24 sm:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeader
+          eyebrow="Fleet inventory"
+          title="What’s in our yard"
+          intro="Filter by category to see our owned plant, and which machines are available for hire."
         />
 
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {valueProps.map(({ icon: Icon, title, text }, i) => (
-            <Reveal key={title} delay={i * 100} className="h-full">
-              <div className="group h-full rounded-2xl bg-[#F5F7FB] p-6 ring-1 ring-slate-200 transition-all duration-300 hover:-translate-y-2 hover:bg-white hover:ring-[#27B5E8]/60 hover:shadow-[0_20px_45px_rgba(26,95,160,0.2)]">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#1D6FD0] to-[#27B5E8] shadow-md transition-shadow duration-300 group-hover:shadow-[0_0_20px_rgba(39,181,232,0.7)]">
-                  <Icon className="h-6 w-6 text-white" />
-                </span>
-                <h3 className="mt-4 text-base font-bold text-[#1B2A5C]">
-                  {title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                  {text}
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 3. FLEET CATALOG & HIRE GRID                                        */
-/* ------------------------------------------------------------------ */
-function EquipmentCatalog() {
-  const [activeCategory, setActiveCategory] = useState("all");
-
-  const filteredFleet =
-    activeCategory === "all"
-      ? fleetData
-      : fleetData.filter((item) => item.category === activeCategory);
-
-  return (
-    <section className="w-full bg-gradient-to-br from-[#EEF3FA] via-[#F5F7FB] to-[#E4EDF8] py-12 sm:py-16">
-      <div className="mx-auto max-w-[1300px] px-4 sm:px-6">
-        <SectionHeading
-          eyebrow="Inventory Directory"
-          title="Explore Our Machinery & Plant Inventory"
-          intro="Filter by category to view our owned plant specs or to check machinery availability for equipment lease."
-        />
-
-        {/* Category Filter Tabs */}
-        <div className="mt-8 flex flex-wrap justify-center gap-2 sm:gap-3">
-          {equipmentCategories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setActiveCategory(cat.id)}
-              className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold transition-all duration-300 sm:text-sm ${
-                activeCategory === cat.id
-                  ? "bg-[#1A5FA0] text-white shadow-md shadow-[#1A5FA0]/30 ring-2 ring-[#27B5E8]"
-                  : "bg-white text-[#1B2A5C] ring-1 ring-slate-300 hover:bg-[#EEF3FA] hover:text-[#1A5FA0]"
-              }`}
-            >
-              <Filter className="h-3.5 w-3.5" />
-              {cat.name}
+        <div className="mt-10 flex gap-1 overflow-x-auto rounded-full bg-white/70 p-1.5 ring-1 ring-slate-200/70 sm:w-fit" role="group" aria-label="Equipment category">
+          {categories.map(({ id, name }) => (
+            <button key={id} type="button" onClick={() => setActive(id)} aria-pressed={active === id} className={segBtn(active === id)}>
+              {name} <span className="opacity-60">{count(id)}</span>
             </button>
           ))}
         </div>
 
-        {/* Fleet Grid */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredFleet.map((item, i) => {
-            const Icon = item.icon;
-            const isHireable = item.hireStatus === "Available for Hire";
-
-            return (
-              <Reveal key={item.name} delay={(i % 3) * 100} className="h-full">
-                <div className="group flex h-full flex-col justify-between rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 transition-all duration-300 hover:-translate-y-2 hover:ring-[#27B5E8]/60 hover:shadow-[0_22px_55px_rgba(26,95,160,0.22)]">
-                  <div>
-                    {/* Header Badge & Qty */}
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1A5FA0]/10 px-3 py-1 text-xs font-extrabold text-[#1A5FA0]">
-                        Qty: {item.qty} {item.qty > 1 ? "Units" : "Unit"}
-                      </span>
-                      <span
-                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${
-                          isHireable
-                            ? "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300"
-                            : "bg-[#27B5E8]/20 text-[#0a86b3]"
-                        }`}
-                      >
-                        {item.hireStatus}
-                      </span>
-                    </div>
-
-                    {/* Machine Title */}
-                    <div className="mt-4 flex items-start gap-3">
-                      <div className="rounded-lg bg-[#EEF3FA] p-2.5 text-[#1D6FD0] transition-colors duration-300 group-hover:bg-[#1A5FA0] group-hover:text-white">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h3 className="text-base font-bold leading-snug text-[#1B2A5C]">
-                          {item.name}
-                        </h3>
-                        <p className="mt-1 text-xs font-semibold text-[#1A5FA0]">
-                          {item.relevance}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Specs Description */}
-                    <p className="mt-4 text-sm leading-relaxed text-slate-500">
-                      {item.specs}
-                    </p>
-                  </div>
-
-                  {/* Hire CTA Button */}
-                  <div className="mt-6 border-t border-slate-100 pt-4">
-                    <Link
-                      to="/contact"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#EEF3FA] py-2.5 text-xs font-bold text-[#1B2A5C] transition-all duration-300 hover:bg-[#1A5FA0] hover:text-white"
-                    >
-                      {isHireable ? "Inquire For Hire" : "Request Capacity Info"}
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              </Reveal>
-            );
-          })}
-        </div>
+        <ul className="mt-6 overflow-hidden rounded-3xl bg-white shadow-[0_14px_40px_rgba(27,42,92,0.08)] ring-1 ring-slate-100">
+          {list.map(({ qty, name, specs, use, hire, icon: Icon }) => (
+            <li
+              key={name}
+              className="grid grid-cols-[3.5rem_1fr] items-center gap-x-4 gap-y-3 border-b border-slate-100 px-5 py-5 last:border-b-0 sm:grid-cols-[4.5rem_auto_1fr_auto] sm:gap-x-6 sm:px-7"
+            >
+              <span className="font-heading text-3xl font-medium tabular-nums text-navy sm:text-4xl">
+                {qty}
+                <span className="ml-0.5 text-base text-ink/40">×</span>
+              </span>
+              <span className="hidden h-11 w-11 items-center justify-center rounded-2xl bg-mist text-steel sm:flex">
+                <Icon className="h-5 w-5" strokeWidth={1.7} />
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-base font-medium leading-snug text-ink">{name}</h3>
+                <p className="mt-1 text-sm text-ink/60">{specs}</p>
+                <p className="mt-1 text-xs text-steel">{use}</p>
+              </div>
+              <div className="col-span-2 flex items-center gap-3 sm:col-span-1 sm:flex-col sm:items-end sm:gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+                    hire ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200" : "bg-mist text-ink/60"
+                  }`}
+                >
+                  {hire && <CheckCircle2 className="h-3.5 w-3.5" />}
+                  {hire ? "Available for hire" : "In-house use"}
+                </span>
+                {hire && (
+                  <Link to={HIRE_LINK} viewTransition className="inline-flex items-center gap-1 text-sm text-steel hover:text-navy">
+                    Enquire <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* 4. MACHINERY AT WORK (5-COLUMN IMAGE GALLERY)                      */
+/* MACHINERY AT WORK (bento gallery)                                   */
 /* ------------------------------------------------------------------ */
-function MachineryAtWork() {
+function Gallery() {
   return (
-    <section className="w-full bg-white py-12 sm:py-16">
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
-        <SectionHeading
-          eyebrow="On-Site Action"
-          title="Our Machinery at Work"
-          intro="Take a look at Gragab's plant and equipment in active operation across civil engineering and infrastructure project sites."
-        />
-
-        {/* 5-Column Grid */}
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          {machineryImages.map((img, i) => (
-            <Reveal key={img.title} delay={i * 100} className="h-full">
-              <div className="group relative h-72 w-full overflow-hidden rounded-2xl bg-[#1B2A5C] shadow-md ring-1 ring-slate-200 transition-all duration-500 hover:-translate-y-2 hover:ring-[#27B5E8]/80 hover:shadow-[0_20px_45px_rgba(26,95,160,0.3)]">
-                {/* Machinery Photo */}
-                <img
-                  src={img.src}
-                  alt={img.alt}
-                  onError={(e) => {
-                    // Fallback visual container if image path is temporarily missing
-                    e.currentTarget.style.display = "none";
-                  }}
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                />
-
-                {/* Fallback pattern box if local image fails to render */}
-                <div className="absolute inset-0 -z-10 flex flex-col items-center justify-center bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0] p-4 text-center text-white">
-                  <Camera className="h-8 w-8 text-[#27B5E8]" />
-                  <span className="mt-2 text-xs font-bold">{img.title}</span>
-                </div>
-
-                {/* Glassy Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0d1636]/90 via-[#0d1636]/30 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-95" />
-
-                {/* Text Overlay */}
-                <div className="absolute inset-x-0 bottom-0 p-4 transition-transform duration-300 group-hover:-translate-y-1">
-                  <span className="inline-block rounded-full bg-[#27B5E8]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#27B5E8] backdrop-blur-md">
-                    {img.subtitle}
-                  </span>
-                  <h3 className="mt-1 text-sm font-extrabold text-white">
-                    {img.title}
-                  </h3>
-                </div>
-              </div>
+    <section className="bg-white py-24 sm:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeader eyebrow="On site" title="Our machinery at work" />
+        <div className="mt-12 grid auto-rows-[240px] gap-4 md:grid-cols-4">
+          {gallery.map(({ src, alt, title, tag, span }, i) => (
+            <Reveal key={src} delay={i * 80} className={span}>
+              <figure className="group relative h-full overflow-hidden rounded-3xl bg-navy">
+                <img src={src} alt={alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-deep/85 via-transparent to-transparent" />
+                <figcaption className="absolute inset-x-0 bottom-0 p-5 text-white">
+                  <span className="rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[11px] backdrop-blur-md">{tag}</span>
+                  <p className="mt-2 text-lg font-medium">{title}</p>
+                </figcaption>
+              </figure>
             </Reveal>
           ))}
         </div>
@@ -549,54 +166,47 @@ function MachineryAtWork() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 5. CALL TO ACTION SECTION                                           */
-/* ------------------------------------------------------------------ */
-function CallToAction() {
-  return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-r from-[#E4EDF8] via-[#F5F7FB] to-[#E4EDF8] py-10 sm:py-14">
-      <div className="pointer-events-none absolute -left-20 -top-20 h-60 w-60 rounded-full bg-[#27B5E8]/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-20 h-60 w-60 rounded-full bg-[#1D6FD0]/10 blur-3xl" />
-
-      <Reveal className="relative flex flex-col items-center justify-center gap-6 px-4 text-center sm:px-6 lg:flex-row lg:justify-between lg:px-16 lg:text-left">
-        <div className="max-w-2xl">
-          <h2 className="text-2xl font-extrabold text-[#1B2A5C] sm:text-3xl">
-            Need Heavy Machinery for Your Project?
-          </h2>
-          <p className="mt-2 text-sm text-slate-600 sm:text-base">
-            Rent tippers, rollers, excavators, and graders directly from our Nairobi hub along Old Mombasa Road with experienced technical operators[cite: 1, 3, 4].
-          </p>
-        </div>
-
-        <div className="flex flex-col items-center gap-3 sm:flex-row">
-          <Link
-            to="/contact"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1A5FA0] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#1B2A5C] hover:shadow-[0_0_24px_rgba(26,95,160,0.5)] sm:w-auto"
-          >
-            <PhoneCall className="h-4 w-4" /> Hire Equipment Now
-          </Link>
-          <Link
-            to="/contact"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#1A5FA0]/50 bg-white/60 px-7 py-3 text-sm font-semibold text-[#1B2A5C] backdrop-blur transition hover:bg-[#1A5FA0] hover:text-white hover:shadow-[0_0_24px_rgba(26,95,160,0.4)] sm:w-auto"
-          >
-            <CalendarCheck className="h-4 w-4" /> Request Project Quote
-          </Link>
-        </div>
-      </Reveal>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* MAIN PAGE COMPONENT                                                 */
+/* PAGE                                                                */
 /* ------------------------------------------------------------------ */
 export default function PlantEquipment() {
   return (
-    <div className="overflow-x-hidden bg-white text-slate-800">
-      <Hero />
-      <ValueProps />
-      <EquipmentCatalog />
-      <MachineryAtWork />
-      <CallToAction />
+    <div className="overflow-x-hidden bg-white">
+      <SplitHero
+        breadcrumb={[{ label: "Home", to: "/" }, { label: "Plant & Equipment" }]}
+        eyebrow="Owned fleet & machinery hire"
+        eyebrowIcon={Truck}
+        title="Plant, equipment & machinery fleet"
+        intro="We own and operate a full fleet of construction plant from our yard on Old Mombasa Road, for our own projects and for hire."
+        image="/media/Equipment2.webp"
+        imageAlt="A Gragab Agencies excavator on site"
+        fact={{ value: `${totalUnits} units`, label: "owned and operated" }}
+        actions={
+          <>
+            <PillLink to={HIRE_LINK} className="px-7 py-3">
+              Enquire for hire <ArrowRight className="h-4 w-4" />
+            </PillLink>
+            <PillAnchor href="tel:+254717592811" variant="outline" className="px-7 py-3">
+              <PhoneCall className="h-4 w-4" /> +254 717 592 811
+            </PillAnchor>
+          </>
+        }
+      />
+
+      <section className="bg-white py-24 sm:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader eyebrow="Fleet advantage" title="Production and plant hire under one roof" />
+          <OfferGrid items={valueProps} />
+        </div>
+      </section>
+
+      <FleetInventory />
+      <Gallery />
+
+      <CtaBand
+        title="Need heavy machinery for your project?"
+        text="Hire tippers, rollers, excavators and graders from our yard on Old Mombasa Road, with experienced operators."
+        image="/media/Equipment3.webp"
+      />
     </div>
   );
 }

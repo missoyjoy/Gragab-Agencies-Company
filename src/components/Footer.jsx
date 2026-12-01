@@ -1,14 +1,6 @@
-
 import { Link } from "react-router-dom";
-import {
-  Phone,
-  Mail,
-  MapPin,
-  Clock,
-  CalendarCheck,
-  Truck,
-  Download,
-} from "lucide-react";
+import { Phone, Mail, MapPin, Download } from "lucide-react";
+import { pillClass } from "./ui";
 
 /* -------------------------------------------------------
    COMPANY DETAILS
@@ -60,16 +52,6 @@ const SOCIAL_LINKS = {
   youtube: "",
   tiktok: "",
 };
-
-/* -------------------------------------------------------
-   COMPANY STATISTICS
-------------------------------------------------------- */
-
-const strengths = [
-  { big: "KES 10B+", small: "in projects delivered" },
-  { big: "25+ years", small: "of continuous operation" },
-  { big: "NCA 1", small: "highest road works category" },
-];
 
 /* -------------------------------------------------------
    SOCIAL MEDIA ICONS
@@ -164,47 +146,38 @@ const allSocials = [
 const socials = allSocials.filter((social) => social.href?.trim());
 
 /* -------------------------------------------------------
-   REUSABLE COMPONENTS
+   LINK COLUMNS
 ------------------------------------------------------- */
 
+const companyLinks = [
+  { name: "About Us", to: "/about" },
+  { name: "Projects", to: "/projects" },
+  { name: "Plant & Equipment", to: "/equipment" },
+  { name: "Careers", to: "/careers" },
+  { name: "Contact Us", to: "/contact" },
+];
+
+const serviceLinks = [
+  { name: "All Services", to: "/services" },
+  { name: "Road Construction", to: "/services/roads" },
+  { name: "Water & Sewerage", to: "/services/water" },
+  { name: "Building & Structures", to: "/services/building" },
+  { name: "Book an Appointment", to: "/contact?type=appointment#enquiry-form" },
+];
+
 function ColumnTitle({ children }) {
-  return (
-    <div>
-      <h3 className="text-base font-extrabold text-white">
-        {children}
-      </h3>
-      <div className="mt-2 h-0.5 w-8 rounded-full bg-[#27B5E8]" />
-    </div>
-  );
+  return <h3 className="text-sm font-semibold text-navy">{children}</h3>;
 }
 
 function FooterLink({ to, children }) {
   return (
-    <Link
-      to={to}
-      className="group relative inline-block py-1 text-sm font-medium text-white/70 transition-colors duration-300 hover:text-white focus-visible:outline-none focus-visible:text-[#27B5E8]"
-    >
+    <Link to={to} className="text-sm text-ink/70 transition-colors hover:text-steel">
       {children}
-      <span className="pointer-events-none absolute bottom-0.5 left-0 h-[2px] w-0 rounded-full bg-[#27B5E8] transition-all duration-300 group-hover:w-full" />
     </Link>
   );
 }
 
-/* -------------------------------------------------------
-   SHARED STYLES
-------------------------------------------------------- */
-
-const contactLink =
-  "font-semibold text-white transition-colors duration-300 hover:text-[#27B5E8] focus-visible:outline-none focus-visible:text-[#27B5E8]";
-
-const socialBase =
-  "flex h-10 w-10 items-center justify-center rounded-full ring-1 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27B5E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1636]";
-
-const btnSolid =
-  "inline-flex w-fit items-center gap-2 rounded-lg bg-[#27B5E8] px-3.5 py-2.5 text-xs font-semibold text-[#0d1636] transition-all duration-300 hover:bg-white hover:shadow-[0_0_20px_rgba(39,181,232,0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
-
-const btnOutline =
-  "inline-flex w-fit items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white backdrop-blur transition-all duration-300 hover:bg-white hover:text-[#1B2A5C] hover:shadow-[0_0_20px_rgba(255,255,255,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27B5E8]";
+const contactLink = "text-ink/80 transition-colors hover:text-steel";
 
 /* -------------------------------------------------------
    MAIN FOOTER
@@ -214,298 +187,122 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="w-full">
-
-      {/* MAIN FOOTER */}
-
-      <div className="relative w-full overflow-hidden bg-gradient-to-br from-[#0d1636] via-[#1B2A5C] to-[#14224f] text-white">
-
-        {/* Top accent line */}
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1A5FA0] via-[#27B5E8] to-[#1A5FA0]" />
-
-        {/* Background effects */}
-        <div className="pointer-events-none absolute -left-24 top-10 h-80 w-80 rounded-full bg-[#27B5E8]/15 blur-3xl" />
-
-        <div className="pointer-events-none absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-[#1D6FD0]/20 blur-3xl" />
-
-        {/* FOUR COLUMNS */}
-
-        <div className="relative mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-x-6 gap-y-12 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10 lg:px-12 lg:py-16 xl:gap-x-8 xl:px-16 2xl:px-20">
-
-          {/* COLUMN 1: ABOUT US */}
-
-          <div className="min-w-0">
-
-            <ColumnTitle>About Us</ColumnTitle>
-
-            <p className="mt-5 text-sm leading-relaxed text-white/70">
-              Gragab Agencies is a leader in road, bridge, building,
-              water and sewerage construction, delivering infrastructure
-              excellence across Kenya since 1997.
-            </p>
-
-            {/* OFFICE HOURS */}
-
-            <div className="mt-7">
-
-              <h4 className="flex items-center gap-2 text-sm font-bold text-white">
-                <Clock
-                  className="h-4 w-4 text-[#27B5E8]"
-                  aria-hidden="true"
-                />
-                Office Open Hours
-              </h4>
-
-              <ul className="mt-4 space-y-2.5 text-sm">
-
-                {OFFICE_HOURS.map(({ days, time, closed }) => (
-                  <li
-                    key={days}
-                    className="flex items-center gap-1.5"
-                  >
-                    <span className="text-white/70">
-                      {days}:
-                    </span>
-
-                    <span
-                      className={`font-semibold ${
-                        closed ? "text-[#27B5E8]" : "text-white"
-                      }`}
-                    >
-                      {time}
-                    </span>
-                  </li>
-                ))}
-
-              </ul>
-
-            </div>
-
-          </div>
-
-          {/* COLUMN 2: COMPANY STRENGTHS */}
-
-          <div className="min-w-0">
-
-            <ColumnTitle>Built for Big Projects</ColumnTitle>
-
-            <ul className="mt-5 space-y-4">
-
-              {strengths.map(({ big, small }) => (
-                <li key={big}>
-                  <p className="text-base font-semibold leading-tight text-white">
-                    {big}
-                  </p>
-
-                  <p className="mt-1 text-[13px] leading-snug text-white/60">
-                    {small}
-                  </p>
-                </li>
-              ))}
-
-            </ul>
-
-            {/* ACTION BUTTONS */}
-
-            <div className="mt-7 flex flex-col items-start gap-3">
-
-              <Link
-                to="/contact?type=appointment#enquiry-form"
-                className={btnSolid}
-              >
-                <CalendarCheck
-                  className="h-3.5 w-3.5"
-                  aria-hidden="true"
-                />
-                Book an Appointment
-              </Link>
-
-              <Link
-                to="/equipment"
-                className={btnOutline}
-              >
-                <Truck
-                  className="h-3.5 w-3.5"
-                  aria-hidden="true"
-                />
-                Hire Our Equipment
-              </Link>
-
-            </div>
-
-          </div>
-
-          {/* COLUMN 3: PORTFOLIO */}
-
-          <div className="min-w-0">
-
-            <ColumnTitle>Our Portfolio</ColumnTitle>
-
-            <ul className="mt-5 space-y-2">
-
-              <li>
-                <FooterLink to="/services">
-                  Services
-                </FooterLink>
-              </li>
-
-              <li>
-                <FooterLink to="/projects">
-                  Projects
-                </FooterLink>
-              </li>
-
-            </ul>
-
-            {/* COMPANY PROFILE */}
-
-            <a
-              href={PROFILE_PDF}
-              download="Gragab-Company-Profile.pdf"
-              aria-label="Download Gragab Agencies company profile PDF"
-              className={`${btnOutline} mt-7`}
-            >
-              <Download
-                className="h-3.5 w-3.5 text-[#27B5E8]"
-                aria-hidden="true"
-              />
-              Download Company Profile
-            </a>
-
-          </div>
-
-          {/* COLUMN 4: CONTACT US */}
-
-          <div className="min-w-0">
-
-            <ColumnTitle>Contact Us</ColumnTitle>
-
-            <ul className="mt-5 space-y-4 text-sm">
-
-              {/* LOCATION */}
-
-              <li className="flex items-start gap-3">
-
-                <MapPin
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#27B5E8]"
-                  aria-hidden="true"
-                />
-
-                <div className="min-w-0 leading-relaxed text-white/70">
-
-                  <a
-                    href={DIRECTIONS_LINK}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={contactLink}
-                  >
-                    Old Mombasa Road, Opp. JKIA,
-                    Next to AfroDrip Ltd, Nairobi
-                  </a>
-
-                  <p className="mt-1 text-xs text-white/60">
-                    P.O Box 6954-00300, Nairobi, Kenya
-                  </p>
-
-                </div>
-
-              </li>
-
-              {/* PHONE NUMBERS */}
-
-              <li className="flex items-start gap-3">
-
-                <Phone
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#27B5E8]"
-                  aria-hidden="true"
-                />
-
-                <div className="space-y-1">
-
-                  <a
-                    href={PHONE_1.href}
-                    className={`block ${contactLink}`}
-                  >
-                    {PHONE_1.label}
-                  </a>
-
-                  <a
-                    href={PHONE_2.href}
-                    className={`block ${contactLink}`}
-                  >
-                    {PHONE_2.label}
-                  </a>
-
-                </div>
-
-              </li>
-
-              {/* EMAIL */}
-
-              <li className="flex items-start gap-3">
-
-                <Mail
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#27B5E8]"
-                  aria-hidden="true"
-                />
-
+    <footer className="w-full bg-mist">
+      <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-12 lg:py-16">
+        {/* BRAND */}
+        <div className="sm:col-span-2 lg:col-span-4">
+          <Link to="/" aria-label="Gragab Agencies home" className="inline-block">
+            <img
+              src="/media/logo.webp"
+              alt="Gragab Agencies Company Limited"
+              width="68"
+              height="52"
+              loading="lazy"
+              className="h-[52px] w-auto object-contain"
+            />
+          </Link>
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink/70">
+            A leader in road, bridge, building, water and sewerage construction,
+            delivering infrastructure excellence across Kenya since 1997.
+          </p>
+          <a
+            href={PROFILE_PDF}
+            download="Gragab-Company-Profile.pdf"
+            aria-label="Download Gragab Agencies company profile PDF"
+            className={pillClass("outline", "mt-6 px-5 py-2 text-xs")}
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            Download Company Profile
+          </a>
+
+          {socials.length > 0 && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {socials.map(({ key, label, href, icon: Icon }) => (
                 <a
-                  href={`mailto:${EMAIL}`}
-                  className={`break-all ${contactLink}`}
+                  key={key}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Visit Gragab Agencies on ${label}`}
+                  title={label}
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-steel ring-1 ring-slate-200 transition-colors hover:bg-steel hover:text-white"
                 >
-                  {EMAIL}
+                  <Icon className="h-4 w-4" />
                 </a>
-
-              </li>
-
-            </ul>
-
-            {/* SOCIAL MEDIA */}
-
-            {socials.length > 0 && (
-              <div className="mt-7">
-
-                <p className="text-sm font-bold text-white">
-                  Follow Us
-                </p>
-
-                <div className="mt-3 flex flex-wrap gap-3">
-
-                  {socials.map(({ key, label, href, icon: Icon }) => (
-                    <a
-                      key={key}
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Visit Gragab Agencies on ${label}`}
-                      title={label}
-                      className={`${socialBase} bg-white/10 text-[#27B5E8] ring-white/25 backdrop-blur hover:-translate-y-1 hover:bg-[#27B5E8] hover:text-[#0d1636] hover:shadow-[0_0_20px_rgba(39,181,232,0.7)]`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </a>
-                  ))}
-
-                </div>
-
-              </div>
-            )}
-
-          </div>
-
+              ))}
+            </div>
+          )}
         </div>
 
+        {/* COMPANY */}
+        <div className="lg:col-span-2">
+          <ColumnTitle>Company</ColumnTitle>
+          <ul className="mt-4 space-y-2.5">
+            {companyLinks.map(({ name, to }) => (
+              <li key={to}>
+                <FooterLink to={to}>{name}</FooterLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* SERVICES */}
+        <div className="lg:col-span-3">
+          <ColumnTitle>Services</ColumnTitle>
+          <ul className="mt-4 space-y-2.5">
+            {serviceLinks.map(({ name, to }) => (
+              <li key={to}>
+                <FooterLink to={to}>{name}</FooterLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* CONTACT + HOURS */}
+        <div className="lg:col-span-3">
+          <ColumnTitle>Get in touch</ColumnTitle>
+          <ul className="mt-4 space-y-3 text-sm">
+            <li className="flex items-start gap-2.5">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-steel" aria-hidden="true" />
+              <div>
+                <a href={DIRECTIONS_LINK} target="_blank" rel="noopener noreferrer" className={contactLink}>
+                  Old Mombasa Road, Opp. JKIA, Next to AfroDrip Ltd, Nairobi
+                </a>
+                <p className="mt-0.5 text-xs text-ink/55">P.O Box 6954-00300, Nairobi, Kenya</p>
+              </div>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-steel" aria-hidden="true" />
+              <div className="space-y-0.5">
+                <a href={PHONE_1.href} className={`block ${contactLink}`}>{PHONE_1.label}</a>
+                <a href={PHONE_2.href} className={`block ${contactLink}`}>{PHONE_2.label}</a>
+              </div>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-steel" aria-hidden="true" />
+              <a href={`mailto:${EMAIL}`} className={`break-all ${contactLink}`}>{EMAIL}</a>
+            </li>
+          </ul>
+
+          <h4 className="mt-6 text-xs font-semibold uppercase tracking-wider text-navy">Office hours</h4>
+          <ul className="mt-2 space-y-1 text-xs">
+            {OFFICE_HOURS.map(({ days, time, closed }) => (
+              <li key={days} className="flex justify-between gap-3">
+                <span className="text-ink/60">{days}</span>
+                <span className={closed ? "text-ink/45" : "font-medium text-ink/80"}>{time}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
-      {/* SIMPLE COPYRIGHT BAR */}
-
-      <div className="w-full bg-[#0a1230] px-6 py-5 text-center">
-
-        <p className="text-xs text-white/70 sm:text-sm">
-          © {year} Gragab Agencies Company Limited. All rights reserved.
-        </p>
-
+      {/* COPYRIGHT */}
+      <div className="border-t border-slate-200/80">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-ink/55 sm:flex-row sm:px-6">
+          <p>© {year} Gragab Agencies Company Limited. All rights reserved.</p>
+          <p>NCA 1 Road Works Contractor · Since 1997</p>
+        </div>
       </div>
-
     </footer>
   );
 }

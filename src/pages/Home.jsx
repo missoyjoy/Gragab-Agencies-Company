@@ -1,168 +1,196 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  ArrowUpRight,
   ArrowRight,
   Award,
   Factory,
   ShieldCheck,
   CalendarCheck,
+  Pause,
+  Play,
+  ChevronDown,
+  ClipboardList,
+  Shovel,
   Construction,
-  Droplets,
-  HardHat,
+  KeyRound,
 } from "lucide-react";
+import { Mark, PillLink, SectionTitle, Reveal, useInView } from "../components/ui";
 
 /*
-  COLORS (from the company profile + logo)
-  Deep navy   #1B2A5C   Steel blue #1A5FA0   Cyan accent #27B5E8
-  Bright blue #1D6FD0 (card wording)
-  Profile grey #E8EAEE  Soft off-white #F5F7FB
-  Faded blue tint #EEF3FA / #E4EDF8 (soft section backgrounds)
+  HOME PAGE
+  Video hero → partner logos → scroll-lit statement → services bento →
+  how we deliver → featured projects → strengths → call to action.
+  All text, images and links are edited in the DATA section below.
+
+  Media credits (see public/media/CREDITS.md):
+  - Hero video: cut from free Pexels clips (Pexels License).
+  - Water tile photo: Pexels (Pexels License). Swap for a Gragab water project photo when available.
+  - All other photos are Gragab's own.
 */
 
 /* ------------------------------------------------------------------ */
 /* DATA                                                                */
 /* ------------------------------------------------------------------ */
 
-// Put these 3 images in  public/hero/  (landscape, at least 1600px wide)
-const heroSlides = [
-  { src: "/hero/Truck.jpeg", alt: "Road construction by Gragab Agencies" },
-  { src: "/hero/Truck.jpeg", alt: "Water and sewerage works by Gragab Agencies" },
-  { src: "/hero/kttc1.jpeg", alt: "Building construction by Gragab Agencies" },
+const HERO_VIDEO = {
+  large: "/media/hero-road-1600.mp4",
+  small: "/media/hero-road-960.mp4",
+  poster: "/media/hero-road-poster.webp",
+};
+
+const heroStats = [
+  { end: 25, suffix: "+", label: "Years building Kenya" },
+  { end: 10, prefix: "KES ", suffix: "B+", label: "Project value delivered" },
+  { end: 25, suffix: "+", label: "Road contracts completed" },
+  { text: "NCA 1", label: "Highest road works category" },
 ];
 
-const reasons = [
+const partners = [
+  { name: "Kenya National Highways Authority", logo: "/partners/kenha.webp" },
+  { name: "Kenya Urban Roads Authority", logo: "/partners/kura.webp" },
+  { name: "Kenya Rural Roads Authority", logo: "/partners/kerra.webp" },
+  { name: "Kenya Pipeline Company", logo: "/partners/kpc.webp" },
+  { name: "Nakuru County", logo: "/partners/nakuru.webp" },
+  { name: "Machakos County", logo: "/partners/machakos.webp" },
+  { name: "Kericho County", logo: "/partners/kericho.webp" },
+  { name: "National Youth Service", logo: "/partners/nys.webp" },
+  { name: "Moi Teaching & Referral Hospital", logo: "/partners/mtrh.webp" },
+  { name: "Kenya Technical Trainers College", logo: "/partners/kttc.webp" },
+  { name: "Ministry of Information, Communications & the Digital Economy", logo: "/partners/ict.webp" },
+  { name: "State Department for Youth Affairs", logo: "/partners/youth.webp" },
+  {
+    name: "Office of the President",
+    logo: "/partners/gok.webp",
+    credit: "Coat of arms of Kenya: Wikimedia Commons, CC BY-SA 3.0",
+  },
+  { name: "State Department for Public Works", logo: "/partners/publicworks.webp" },
+];
+
+const STATEMENT =
+  "For over 25 years we have built the roads, water systems and public buildings that connect Kenyan communities, with our own plant, our own asphalt and our own people.";
+
+const services = [
+  {
+    title: "Road Construction & Maintenance",
+    text: "Bitumen upgrading, dualling, rehabilitation, drainage and bridges, backed by our own asphalt plants.",
+    image: "/media/Road3.webp",
+    to: "/services/roads",
+    tag: "92% of our portfolio",
+    size: "lg",
+  },
+  {
+    title: "Water & Sewerage",
+    text: "Water supply, sewer lines, storm water drainage, tanks and treatment works.",
+    image: "/media/water-trench.webp", // stock photo, see credits
+    to: "/services/water",
+    size: "md",
+  },
+  {
+    title: "Building & Civil Structures",
+    text: "Training centres, hostels, classrooms and housing for government institutions.",
+    image: "/media/kttc2.webp",
+    to: "/services/building",
+    size: "md",
+  },
+  {
+    title: "Plant & Equipment",
+    text: "Pavers, rollers, graders, excavators and 18-tonne tippers, for our projects and for hire.",
+    image: "/media/Equipment2.webp",
+    to: "/equipment",
+    size: "wide",
+  },
+];
+
+const steps = [
+  { icon: ClipboardList, title: "Plan & survey", text: "Site investigation, setting out and a programme agreed with the client’s engineer." },
+  { icon: Shovel, title: "Earthworks & drainage", text: "Clearing, cut and fill, culverts and drains, done with our own fleet." },
+  { icon: Construction, title: "Paving & structures", text: "Asphalt from our own plants, concrete works and building structures." },
+  { icon: KeyRound, title: "Handover & care", text: "Testing, handover and performance-based maintenance where contracted." },
+];
+
+// A few real contracts from the project list (src/pages/Projects.jsx)
+const featuredProjects = [
+  {
+    year: "2022",
+    title: "Dualling of Meru Town Roads (B66/A9), Phase 1",
+    client: "KeNHA",
+    logo: "/partners/kenha.webp",
+    cat: "Roads",
+  },
+  {
+    year: "2021",
+    title: "Mamboleo–Miwani–Chemelil–Muhoroni–Kipsitet Road to bitumen standard, Lot 2",
+    client: "KeNHA",
+    logo: "/partners/kenha.webp",
+    cat: "Roads",
+  },
+  {
+    year: "2022",
+    title: "Kapcherop–Makutano–Kapyego–Chesoi Roads to bitumen standard, Elgeyo Marakwet",
+    client: "KeRRA",
+    logo: "/partners/kerra.webp",
+    cat: "Roads",
+  },
+  {
+    year: "2021",
+    title: "Storm water drainage: Kapsuser, Kapsoit, Nyangacho & Majengo",
+    client: "Kericho County",
+    logo: "/partners/kericho.webp",
+    cat: "Water",
+  },
+  {
+    year: "2012",
+    title: "Institutional Management Training Centre, Kenya Technical Teachers College",
+    client: "KTTC",
+    logo: "/partners/kttc.webp",
+    cat: "Building",
+  },
+];
+
+const strengths = [
   {
     icon: Award,
-    title: "NCA 1 Road Works Contractor",
-    text: "The highest road works category, eligible for road contracts of any value.",
+    title: "Highest category",
+    text: "As an NCA 1 road works contractor we are eligible for road contracts of any value.",
+    color: "bg-steel",
   },
   {
     icon: Factory,
-    title: "In-house Asphalt Production",
-    text: "Our own 120 t/hr and 60 t/hr asphalt mixing plants remove supply chain delays.",
+    title: "No supply delays",
+    text: "Our in-house asphalt production keeps paving on schedule, whatever the market does.",
+    color: "bg-cyan",
   },
   {
     icon: ShieldCheck,
-    title: "Proven with KeNHA, KURA & KeRRA",
-    text: "Over 25 completed road contracts for Kenya’s national road authorities.",
+    title: "Proven partner",
+    text: "Over 25 completed road contracts for Kenya’s national road authorities and counties.",
+    color: "bg-navy",
   },
-];
-
-// Put these 3 images in  public/services/
-const services = [
-  {
-    icon: Construction,
-    title: "Road Construction & Maintenance",
-    text: "Bitumen upgrading, performance-based maintenance, rehabilitation, drainage and bridges, backed by our own asphalt plants.",
-    image: "Road1.jpeg",
-    to: "/services/roads",
-  },
-  {
-    icon: Droplets,
-    title: "Water & Sewerage Works",
-    text: "Water supply systems, sewerage, storm water drainage, tanks, treatment works and borehole installation.",
-    image: "Truck.jpeg",
-    to: "/services/water",
-  },
-  {
-    icon: HardHat,
-    title: "Building & Civil Structures",
-    text: "Hospitals, schools, offices, police housing and reinforced concrete structures for government and institutional clients.",
-    image: "hero/kttc1.jpeg",
-    to: "/services/building",
-  },
-];
-
-const stats = [
-  { end: 25, suffix: "+", label: "Years of Operation" },
-  { end: 10, prefix: "KES ", suffix: "B+", label: "Cumulative Project Value" },
-  { end: 100, suffix: "+", label: "Permanent Staff" },
-  { end: 25, suffix: "+", label: "Completed Road Contracts" },
-  { end: 92, suffix: "%", label: "Portfolio in Road Works" },
-  { end: 3, label: "NCA Registrations" },
-  { end: 2, label: "Asphalt Mixing Plants" },
-  { end: 15, label: "18-Tonne Tippers" },
-];
-
-const clients = [
-  { short: "KeNHA", initials: "KeNHA", full: "Kenya National Highways Authority", logo: "/clients/kenha.png" },
-  { short: "KURA", initials: "KURA", full: "Kenya Urban Roads Authority", logo: "/clients/kura.png" },
-  { short: "KeRRA", initials: "KeRRA", full: "Kenya Rural Roads Authority", logo: "/clients/kerra.png" },
-  { short: "Nakuru County", initials: "NC", full: "County Government", logo: "/clients/nakuru-county.jpg" },
-  { short: "Machakos County", initials: "MC", full: "County Government", logo: "/clients/machakos-county.jpg" },
-  { short: "Kericho County", initials: "KC", full: "County Government", logo: "/clients/kericho-county.png" },
-  { short: "KPC", initials: "KPC", full: "Kenya Pipeline Company", logo: "/clients/kpc.png" },
-  { short: "NYS", initials: "NYS", full: "National Youth Service", logo: "/clients/nys.jpeg" },
-  { short: "Moi T&R Hospital", initials: "MTRH", full: "Moi Teaching & Referral Hospital", logo: "/clients/mtrhlogo.jpeg" },
-  { short: "KTTC", initials: "KTTC", full: "Kenya Technical Teachers College", logo: "/clients/kttc.jpeg" },
-  { short: "Min. of Info & Comms", initials: "MICT", full: "Ministry of Information & Communications", logo: "/clients/mct.jpeg" },
-  { short: "Min. of Youth Affairs", initials: "MYA", full: "Ministry of Youth Affairs", logo: "/clients/Youth-affairs.jpeg" },
-  { short: "Office of the President", initials: "OP", full: "Government of Kenya", logo: "/clients/GOKlogo.png" },
-  { short: "Min. of Public Works", initials: "MPW", full: "Ministry of Public Works", logo: "/clients/publicworks.png" },
 ];
 
 /* ------------------------------------------------------------------ */
 /* HELPERS                                                             */
 /* ------------------------------------------------------------------ */
 
-/* True once the element has scrolled into view (fires once) */
-function useInView(threshold = 0.2) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
-/* Slides / fades its children in when they scroll into view */
-function Reveal({ children, from = "up", delay = 0, duration = 1100, className = "" }) {
-  const [ref, inView] = useInView(0.15);
-  const hidden = from === "right" ? "translate-x-28 opacity-0" : "translate-y-8 opacity-0";
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms`, transitionDuration: `${duration}ms` }}
-      className={`transition-all ease-out motion-reduce:transition-none ${
-        inView ? "translate-x-0 translate-y-0 opacity-100" : hidden
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Counts from 0 up to `end` once `start` becomes true */
-function Counter({ end, prefix = "", suffix = "", start, duration = 2400 }) {
+function Counter({ end, prefix = "", suffix = "", start, duration = 1800 }) {
   const [value, setValue] = useState(0);
 
   useEffect(() => {
     if (!start) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setValue(end);
-      return;
-    }
     let raf;
+    if (prefersReducedMotion()) {
+      raf = requestAnimationFrame(() => setValue(end));
+      return () => cancelAnimationFrame(raf);
+    }
     const t0 = performance.now();
     const tick = (now) => {
       const p = Math.min((now - t0) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3); // slows down as it nears the figure
-      setValue(Math.round(end * eased));
+      setValue(Math.round(end * (1 - Math.pow(1 - p, 3))));
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -173,265 +201,208 @@ function Counter({ end, prefix = "", suffix = "", start, duration = 2400 }) {
     <>
       {prefix}
       {value}
-      <span className="text-[#1A5FA0]">{suffix}</span>
+      {suffix}
     </>
   );
 }
 
-/* Client logo with an initials fallback */
-function ClientLogo({ short, initials, logo }) {
-  const [failed, setFailed] = useState(false);
-
-  return (
-    <div className="flex h-20 items-center justify-center">
-      {failed ? (
-        <div className="flex h-20 w-full items-center justify-center rounded-xl bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0] text-xl font-extrabold tracking-wide text-white">
-          {initials}
-        </div>
-      ) : (
-        <img
-          src={logo}
-          alt={`${short} logo`}
-          loading="lazy"
-          onError={() => setFailed(true)}
-          className="h-20 w-auto max-w-full object-contain"
-        />
-      )}
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ */
-/* 1. HERO: CLEAN IMAGE SLIDESHOW                                      */
+/* 1. VIDEO HERO                                                       */
 /* ------------------------------------------------------------------ */
 function Hero() {
-  const [current, setCurrent] = useState(0);
+  const videoRef = useRef(null);
+  const [reduced] = useState(prefersReducedMotion);
+  const [playing, setPlaying] = useState(!reduced);
+  const [statsRef, statsInView] = useInView(0.2);
 
-  useEffect(() => {
-    const id = setInterval(
-      () => setCurrent((c) => (c + 1) % heroSlides.length),
-      7000
-    );
-    return () => clearInterval(id);
-  }, []);
+  const toggle = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.play();
+      setPlaying(true);
+    } else {
+      v.pause();
+      setPlaying(false);
+    }
+  };
+
+  const headline = ["Building", "the", "roads", "Kenya", "runs", "on."];
 
   return (
-    <section className="relative h-[calc(100vh-7.25rem)] max-h-[820px] min-h-[420px] overflow-hidden bg-[#1B2A5C]">
-      {heroSlides.map((slide, i) => {
-        const state =
-          i === current
-            ? "active"
-            : i === (current - 1 + heroSlides.length) % heroSlides.length
-            ? "leaving"
-            : "waiting";
+    <section className="relative flex flex-col overflow-hidden bg-deep text-white lg:h-[78svh] lg:min-h-[560px] lg:max-h-[720px]">
+      <video
+        ref={videoRef}
+        className="absolute inset-0 h-full w-full object-cover"
+        poster={HERO_VIDEO.poster}
+        autoPlay={!reduced}
+        muted
+        loop
+        playsInline
+        preload={reduced ? "none" : "auto"}
+        aria-hidden="true"
+      >
+        <source src={HERO_VIDEO.small} type="video/mp4" media="(max-width: 768px)" />
+        <source src={HERO_VIDEO.large} type="video/mp4" />
+      </video>
 
-        return (
-          <div
-            key={slide.src}
-            aria-hidden={state !== "active"}
-            className={`absolute inset-0 bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0] transition-all duration-[1800ms] ease-in-out motion-reduce:transition-none ${
-              state === "active"
-                ? "translate-x-0 opacity-100"
-                : state === "leaving"
-                ? "-translate-x-[6%] opacity-0"
-                : "translate-x-[6%] opacity-0"
-            }`}
-          >
-            <img
-              src={slide.src}
-              alt={slide.alt}
-              onError={(e) => (e.currentTarget.style.display = "none")}
-              className={`h-full w-full object-cover transition-transform duration-[9000ms] ease-out motion-reduce:transition-none ${
-                state === "active" ? "scale-110" : "scale-100"
-              }`}
-            />
-          </div>
-        );
-      })}
-    </section>
-  );
-}
+      {/* Cinematic shading: dark at the top for the navbar, darker bottom-left for the text */}
+      <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/40 to-black/30" />
+      <div className="absolute inset-0 bg-gradient-to-r from-deep/70 via-transparent to-transparent" />
 
-/* ------------------------------------------------------------------ */
-/* 2. HERO MESSAGE: full width, compact                                */
-/* ------------------------------------------------------------------ */
-function HeroMessage() {
-  return (
-    <section className="w-full bg-white py-10 sm:py-14">
-      <Reveal className="w-full px-6 text-center lg:px-16 xl:px-24">
-        <span className="inline-block rounded-full border border-[#1A5FA0]/40 bg-[#1A5FA0]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#1A5FA0]">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-4 pb-8 pt-36 sm:px-6 lg:pt-28 lg:px-8 lg:pb-10">
+        <span className="word-rise inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium tracking-wide text-white/90 backdrop-blur-md">
+          <span className="h-1.5 w-1.5 rounded-full bg-cyan shadow-[0_0_10px_var(--color-cyan)]" />
           NCA 1 Road Works Contractor · Since 1997
         </span>
 
-        <h1 className="mt-4 text-3xl font-extrabold leading-tight text-[#1B2A5C] sm:text-4xl lg:text-5xl">
-          Building Kenya’s Roads, Structures &amp;{" "}
-          <span className="text-[#1A5FA0]">Water Infrastructure</span>
+        <h1 className="mt-5 max-w-3xl text-4xl font-medium leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+          {headline.map((w, i) => (
+            <span key={i} className="word-rise mr-[0.25em] inline-block" style={{ animationDelay: `${150 + i * 90}ms` }}>
+              {w === "Kenya" ? <span className="text-cyan">{w}</span> : w}
+            </span>
+          ))}
         </h1>
 
-        <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg lg:text-xl">
-          Delivering infrastructure excellence for KeNHA, KURA, KeRRA, county
-          governments and national ministries, with over KES 10 billion in
-          projects.
-        </p>
-      </Reveal>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 3. WHY CHOOSE US                                                    */
-/* ------------------------------------------------------------------ */
-function WhyChooseUs() {
-  return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#EEF3FA] via-[#F5F7FB] to-[#E4EDF8] py-12 sm:py-16">
-      {/* very soft glows so the glass cards have something to blur */}
-      <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#27B5E8]/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-28 -right-24 h-80 w-80 rounded-full bg-[#1D6FD0]/10 blur-3xl" />
-
-      <div className="relative mx-auto max-w-[1300px] px-4 sm:px-6">
-        <Reveal className="text-center">
-          <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#1D6FD0]">
-            Our Strengths
-          </span>
-          <h2 className="mt-2 text-3xl font-extrabold text-[#1B2A5C] sm:text-4xl">
-            Why Choose Us
-          </h2>
-          <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
-        </Reveal>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {reasons.map(({ icon: Icon, title, text }, i) => (
-            // Outer wrapper slides in from the right; inner card does the hover pop-up
-            <Reveal key={title} from="right" delay={i * 250} duration={1400}>
-              <div
-                className="group relative h-full cursor-default overflow-hidden rounded-2xl bg-white/70 p-7 shadow-md ring-1 ring-white backdrop-blur-xl transition-all duration-500 ease-out
-                  hover:z-20 hover:-translate-y-3 hover:scale-[1.07] hover:bg-white hover:ring-2 hover:ring-[#27B5E8]/60
-                  hover:shadow-[0_25px_70px_rgba(29,111,208,0.3),0_0_45px_rgba(39,181,232,0.45)]"
-              >
-                <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#1D6FD0] to-[#27B5E8]" />
-
-                <span className="text-sm font-bold tracking-widest text-[#27B5E8]">
-                  0{i + 1}
-                </span>
-                <h3 className="mt-2 text-xl font-bold leading-snug text-[#1D6FD0]">
-                  {title}
-                </h3>
-                <p className="mt-3 leading-relaxed text-slate-500">{text}</p>
-
-                <span className="mt-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#1D6FD0]/10 transition-all duration-500 group-hover:bg-[#1D6FD0] group-hover:shadow-[0_0_22px_rgba(39,181,232,0.7)]">
-                  <Icon className="h-5 w-5 text-[#1D6FD0] transition-colors duration-500 group-hover:text-white" />
-                </span>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 4. WHAT WE DO: service cards, each linking to its own page          */
-/* ------------------------------------------------------------------ */
-function WhatWeDo() {
-  return (
-    <section className="w-full bg-white py-12 sm:py-16">
-      <div className="mx-auto max-w-[1300px] px-4 sm:px-6">
-        <Reveal className="text-center">
-          <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#1A5FA0]">
-            Our Services
-          </span>
-          <h2 className="mt-2 text-3xl font-extrabold text-[#1B2A5C] sm:text-4xl">
-            What We Do
-          </h2>
-          <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
-        </Reveal>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {services.map(({ icon: Icon, title, text, image, to }, i) => (
-            <Reveal key={to} delay={i * 200}>
-              <div className="group flex h-full flex-col overflow-hidden rounded-2xl bg-[#F5F7FB] shadow-md ring-1 ring-slate-200 transition-all duration-500 hover:-translate-y-2 hover:bg-white hover:shadow-[0_22px_55px_rgba(26,95,160,0.28)] hover:ring-[#27B5E8]/60">
-                {/* Small image (falls back to a navy tile with the icon if the file is missing) */}
-                <div className="relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
-                  <Icon className="h-12 w-12 text-white/60" />
-                  <img
-                    src={image}
-                    alt={title}
-                    loading="lazy"
-                    onError={(e) => (e.currentTarget.style.display = "none")}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                  <span className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/85 shadow-md backdrop-blur">
-                    <Icon className="h-5 w-5 text-[#1A5FA0]" />
-                  </span>
-                </div>
-
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="text-xl font-bold leading-snug text-[#1B2A5C]">
-                    {title}
-                  </h3>
-                  <p className="mt-3 flex-1 leading-relaxed text-slate-600">{text}</p>
-
-                  <Link
-                    to={to}
-                    className="mt-6 inline-flex w-fit items-center gap-2 rounded-lg bg-[#1A5FA0] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1B2A5C] hover:shadow-[0_0_22px_rgba(26,95,160,0.5)]"
-                  >
-                    Explore Our Service
-                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                  </Link>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 5. OUR NUMBERS: full width, counts up from zero                     */
-/* ------------------------------------------------------------------ */
-function Numbers() {
-  const [ref, inView] = useInView(0.25);
-
-  return (
-    <section className="w-full bg-[#E8EAEE] py-12 sm:py-16">
-      <div className="w-full px-6 lg:px-16 xl:px-24">
-        <Reveal className="text-center">
-          <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#1A5FA0]">
-            Track Record
-          </span>
-          <h2 className="mt-2 text-3xl font-extrabold text-[#1B2A5C] sm:text-4xl">
-            Our Numbers
-          </h2>
-          <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
-        </Reveal>
-
-        <div
-          ref={ref}
-          className="mt-10 grid grid-cols-2 gap-y-10 lg:grid-cols-4 lg:gap-y-12"
+        <p
+          className="word-rise mt-4 max-w-xl text-base font-light leading-relaxed text-white/80 sm:text-lg"
+          style={{ animationDelay: "800ms" }}
         >
-          {stats.map(({ end, prefix, suffix, label }, i) => (
+          Roads, bridges, water and sewerage systems and public buildings for national
+          authorities, counties and ministries, delivered with our own plant and asphalt.
+        </p>
+
+        <div className="word-rise mt-6 flex flex-wrap gap-3" style={{ animationDelay: "950ms" }}>
+          <PillLink to="/projects" variant="cyan" className="px-7 py-3">
+            Explore our projects <ArrowRight className="h-4 w-4" />
+          </PillLink>
+          <PillLink to="/contact?type=appointment#enquiry-form" variant="glass" className="px-7 py-3">
+            Book an appointment
+          </PillLink>
+        </div>
+
+        {/* Glass stats bar */}
+        <div
+          ref={statsRef}
+          className="word-rise mt-8 grid grid-cols-2 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.07] backdrop-blur-xl lg:grid-cols-4"
+          style={{ animationDelay: "1100ms" }}
+        >
+          {heroStats.map(({ end, prefix, suffix, text, label }, i) => (
             <div
               key={label}
-              className={`border-[#1B2A5C]/15 px-4 text-center sm:px-8 ${
-                i % 2 === 1 ? "border-l" : ""
-              } ${i % 4 === 0 ? "lg:border-l-0" : "lg:border-l"}`}
+              className={`px-5 py-3.5 sm:px-6 ${i % 2 === 1 ? "border-l border-white/10" : ""} ${
+                i >= 2 ? "border-t border-white/10 lg:border-t-0" : ""
+              } ${i === 2 ? "lg:border-l" : ""}`}
             >
-              <div className="text-4xl font-extrabold tabular-nums text-[#1B2A5C] sm:text-5xl xl:text-6xl">
-                <Counter end={end} prefix={prefix} suffix={suffix} start={inView} />
+              <div className="font-heading text-xl font-medium tabular-nums sm:text-2xl">
+                {text ?? <Counter end={end} prefix={prefix} suffix={suffix} start={statsInView} />}
               </div>
-              <div className="mx-auto mt-3 h-0.5 w-8 rounded-full bg-[#27B5E8]" />
-              <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-500 sm:text-sm">
-                {label}
-              </p>
+              <p className="mt-1 text-xs text-white/60 sm:text-sm">{label}</p>
             </div>
           ))}
         </div>
+      </div>
 
-        <p className="mt-10 text-center text-xs text-slate-500">
-          Delivering  Excellence in Road Works, Water Systems and Civil Structures for over 25 years.
+      {/* Pause / play (needed for any autoplaying video) */}
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={playing ? "Pause background video" : "Play background video"}
+        className="absolute right-4 top-[88px] flex h-9 w-9 items-center lg:top-24 lg:h-10 lg:w-10 justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-md transition hover:bg-white hover:text-navy sm:right-6 lg:right-8"
+      >
+        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+      </button>
+
+      <ChevronDown aria-hidden="true" className="scroll-cue absolute bottom-3 left-1/2 hidden h-5 w-5 -translate-x-1/2 text-white/60 lg:block" />
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. PARTNER LOGOS                                                    */
+/* ------------------------------------------------------------------ */
+function Partners() {
+  return (
+    <section className="border-b border-slate-100 bg-white py-14">
+      <p className="text-center text-xs font-medium uppercase tracking-[0.22em] text-ink/50">
+        Trusted by Kenya’s road authorities, counties and ministries
+      </p>
+      <div className="marquee mt-9 overflow-hidden">
+        <ul className="marquee-track flex w-max items-center">
+          {[...partners, ...partners].map(({ name, logo, credit }, i) => {
+            const copy = i >= partners.length;
+            return (
+              <li key={`${i}-${name}`} aria-hidden={copy || undefined} className="shrink-0 px-7 sm:px-10">
+                <img
+                  src={logo}
+                  alt={copy ? "" : name}
+                  title={credit ? `${name} (${credit})` : name}
+                  loading="lazy"
+                  className="h-12 w-auto max-w-[170px] object-contain transition duration-300 hover:scale-110 sm:h-14"
+                />
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. STATEMENT: words light up as you scroll past                    */
+/* ------------------------------------------------------------------ */
+function Statement() {
+  const ref = useRef(null);
+  const words = STATEMENT.split(" ");
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (prefersReducedMotion()) {
+      el.style.setProperty("--p", "1");
+      return;
+    }
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // 0 when the block's top reaches 85% of the screen, 1 when its bottom passes 45%
+      const p = (vh * 0.85 - r.top) / (r.height + vh * 0.4);
+      el.style.setProperty("--p", String(Math.min(Math.max(p, 0), 1)));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return (
+    <section className="bg-white py-24 sm:py-32">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <Mark />
+        <p
+          ref={ref}
+          style={{ "--p": 0 }}
+          className="mt-6 font-heading text-[1.75rem] font-normal leading-[1.3] tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]"
+        >
+          {words.map((w, i) => (
+            <span
+              key={i}
+              className="transition-opacity duration-200"
+              style={{ opacity: `clamp(0.15, calc(var(--p) * ${words.length * 1.15} - ${i}), 1)` }}
+            >
+              {w}{" "}
+            </span>
+          ))}
         </p>
       </div>
     </section>
@@ -439,41 +410,62 @@ function Numbers() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. OUR TRUSTED CLIENTS: full width, tidy grid                       */
+/* 4. SERVICES BENTO                                                   */
 /* ------------------------------------------------------------------ */
-function TrustedClients() {
-  return (
-    <section className="w-full bg-white py-12 sm:py-16">
-      <div className="w-full px-6 lg:px-16 xl:px-24">
-        <Reveal className="text-center">
-          <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#1A5FA0]">
-            Who Trusts Us
-          </span>
-          <h2 className="mt-2 text-3xl font-extrabold text-[#1B2A5C] sm:text-4xl">
-            Our Trusted Clients
-          </h2>
-          <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
-          <p className="mx-auto mt-5 max-w-2xl text-slate-600">
-            Road authorities, county governments, ministries and institutions
-            that have entrusted us with their projects.
-          </p>
-        </Reveal>
+const tileSize = {
+  lg: "md:col-span-7 md:row-span-2 min-h-[420px] md:min-h-[560px]",
+  md: "md:col-span-5 min-h-[300px]",
+  wide: "md:col-span-12 min-h-[300px] md:min-h-[280px]",
+};
 
-        {/* 2 per row on phones, 3 on small, 4 on tablets, 7 per row (2 neat rows) on large screens */}
-        <div className="mt-10 flex flex-wrap justify-center gap-5">
-          {clients.map(({ short, initials, full, logo }, i) => (
-            <Reveal
-              key={short}
-              delay={(i % 7) * 90}
-              className="basis-[calc(50%-0.625rem)] sm:basis-[calc(33.333%-0.85rem)] md:basis-[calc(25%-0.95rem)] xl:basis-[calc(14.2857%-1.1rem)]"
-            >
-              <div className="h-full rounded-2xl bg-[#F5F7FB] p-5 text-center ring-1 ring-slate-200 transition-all duration-300 hover:-translate-y-1.5 hover:bg-white hover:ring-[#27B5E8]/60 hover:shadow-[0_14px_40px_rgba(26,95,160,0.25)]">
-                <ClientLogo short={short} initials={initials} logo={logo} />
-                <p className="mt-4 text-sm font-bold leading-snug text-[#1B2A5C]">
-                  {short}
-                </p>
-                <p className="mt-1 text-[11px] leading-snug text-slate-500">{full}</p>
-              </div>
+function Services() {
+  return (
+    <section className="bg-white pb-24 sm:pb-32">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-steel">What we do</p>
+            <h2 className="mt-3 max-w-xl text-4xl font-normal leading-tight tracking-tight sm:text-5xl">
+              Three disciplines, one accountable contractor
+            </h2>
+          </div>
+          <PillLink to="/services" variant="outline" className="w-fit">
+            All services <ArrowRight className="h-4 w-4" />
+          </PillLink>
+        </div>
+
+        <div className="mt-12 grid gap-4 md:grid-cols-12 md:gap-5">
+          {services.map(({ title, text, image, to, tag, size }, i) => (
+            <Reveal key={to} delay={i * 100} className={tileSize[size]}>
+              <Link
+                to={to}
+                viewTransition
+                className="group relative flex h-full flex-col justify-end overflow-hidden rounded-3xl bg-navy p-6 text-white sm:p-8"
+              >
+                <img
+                  src={image}
+                  alt=""
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-deep/90 via-deep/30 to-transparent" />
+
+                <span className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-white/10 backdrop-blur-md transition-all duration-500 group-hover:rotate-45 group-hover:bg-cyan group-hover:text-navy">
+                  <ArrowUpRight className="h-5 w-5" />
+                </span>
+                {tag && (
+                  <span className="absolute left-5 top-5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs backdrop-blur-md">
+                    {tag}
+                  </span>
+                )}
+
+                <div className="relative max-w-md">
+                  <h3 className={`font-medium leading-tight ${size === "lg" ? "text-3xl sm:text-4xl" : "text-2xl"}`}>
+                    {title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-white/75 sm:text-[15px]">{text}</p>
+                </div>
+              </Link>
             </Reveal>
           ))}
         </div>
@@ -483,34 +475,148 @@ function TrustedClients() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 7. CALL TO ACTION: full width, one compact line                     */
+/* 5. HOW WE DELIVER                                                   */
+/* ------------------------------------------------------------------ */
+function Process() {
+  return (
+    <section className="bg-mist py-24 sm:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionTitle eyebrow="How we deliver">From first survey to final surface</SectionTitle>
+
+        <ol className="relative mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+          {/* connecting line on large screens */}
+          <span aria-hidden="true" className="absolute left-[12.5%] right-[12.5%] top-7 hidden h-px bg-gradient-to-r from-cyan/0 via-cyan/60 to-cyan/0 lg:block" />
+          {steps.map(({ icon: Icon, title, text }, i) => (
+            <Reveal as="li" key={title} delay={i * 120} className="relative text-center">
+              <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-steel shadow-[0_10px_30px_rgba(27,42,92,0.12)] ring-1 ring-slate-100">
+                <Icon className="h-6 w-6" strokeWidth={1.6} />
+                <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-navy text-[11px] font-semibold text-white">
+                  {i + 1}
+                </span>
+              </span>
+              <h3 className="mt-5 text-lg font-medium text-navy">{title}</h3>
+              <p className="mx-auto mt-2 max-w-[16rem] text-sm leading-relaxed text-ink/65">{text}</p>
+            </Reveal>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. FEATURED PROJECTS                                                */
+/* ------------------------------------------------------------------ */
+function FeaturedProjects() {
+  return (
+    <section className="bg-grid relative overflow-hidden bg-deep py-24 text-white sm:py-32">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[480px] w-[480px] rounded-full bg-steel/30 blur-[120px]" />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-cyan">Selected work</p>
+            <h2 className="mt-3 max-w-xl text-4xl font-normal leading-tight tracking-tight sm:text-5xl">
+              Contracts that keep Kenya moving
+            </h2>
+          </div>
+          <PillLink to="/projects" variant="light" className="w-fit">
+            View all 27 projects <ArrowRight className="h-4 w-4" />
+          </PillLink>
+        </div>
+
+        <ul className="mt-14 border-t border-white/10">
+          {featuredProjects.map(({ year, title, client, logo, cat }) => (
+            <li key={title}>
+              <Link
+                to="/projects"
+                viewTransition
+                className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-white/10 py-6 transition-colors hover:bg-white/[0.03] sm:gap-8 sm:px-4"
+              >
+                <span className="font-heading text-sm tabular-nums text-white/45 sm:text-base">{year}</span>
+                <div className="min-w-0">
+                  <h3 className="text-base font-normal leading-snug text-white/90 transition-colors group-hover:text-white sm:text-xl">
+                    {title}
+                  </h3>
+                  <p className="mt-1.5 text-xs text-white/50 sm:text-sm">
+                    {client} · {cat}
+                  </p>
+                </div>
+                <span className="flex items-center gap-4">
+                  <span className="hidden h-12 w-24 items-center justify-center rounded-xl bg-white px-2 py-1.5 sm:flex">
+                    <img src={logo} alt={`${client} logo`} loading="lazy" className="max-h-full max-w-full object-contain" />
+                  </span>
+                  <ArrowUpRight className="h-5 w-5 text-white/40 transition-all duration-300 group-hover:rotate-45 group-hover:text-cyan" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. STRENGTH CARDS (curved coloured base)                            */
+/* ------------------------------------------------------------------ */
+function Strengths() {
+  return (
+    <section className="bg-gradient-to-b from-white to-mist py-24 sm:py-28">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <SectionTitle eyebrow="Why Gragab">Why clients choose us</SectionTitle>
+
+        <div className="mt-14 grid gap-8 md:grid-cols-3">
+          {strengths.map(({ icon: Icon, title, text, color }, i) => (
+            <Reveal key={title} delay={i * 150}>
+              <article className="flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-[0_14px_40px_rgba(27,42,92,0.12)] transition-transform duration-300 hover:-translate-y-1.5">
+                <p className="flex-1 px-7 pb-10 pt-8 text-center text-[15px] leading-relaxed text-ink/80">{text}</p>
+                <div className={`relative ${color} px-6 pb-7 pt-12 text-center text-white`}>
+                  <svg viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 -top-px h-8 w-full">
+                    <path d="M0 0 H400 V12 C300 44 120 -4 0 26 Z" fill="white" />
+                  </svg>
+                  <span className="absolute left-1/2 top-0 flex h-14 w-14 -translate-x-1/2 -translate-y-1/3 items-center justify-center rounded-full bg-white shadow-md">
+                    <Icon className="h-6 w-6 text-steel" strokeWidth={1.6} />
+                  </span>
+                  <h3 className="text-lg font-semibold">{title}</h3>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. CALL TO ACTION                                                   */
 /* ------------------------------------------------------------------ */
 function CallToAction() {
   return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-r from-[#E4EDF8] via-[#F5F7FB] to-[#E4EDF8] py-8 sm:py-10">
-      <div className="pointer-events-none absolute -left-20 -top-20 h-60 w-60 rounded-full bg-[#27B5E8]/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-20 h-60 w-60 rounded-full bg-[#1D6FD0]/10 blur-3xl" />
+    <section className="bg-mist px-4 pb-16 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-navy">
+        <img src="/media/RoughRoad.webp" alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-deep/95 via-navy/80 to-navy/40" />
 
-      <Reveal className="relative flex flex-col items-center justify-center gap-5 px-4 text-center sm:px-6 lg:flex-row lg:gap-10">
-        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:whitespace-nowrap lg:text-3xl">
-          Let’s build something that lasts.
-        </h2>
-
-        <div className="flex flex-col items-center gap-3 sm:flex-row">
-          <Link
-            to="/services"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1A5FA0] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#1B2A5C] hover:shadow-[0_0_24px_rgba(26,95,160,0.5)] sm:w-auto"
-          >
-            Explore Our Services <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link
-            to="/contact"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#1A5FA0]/50 bg-white/60 px-7 py-3 text-sm font-semibold text-[#1B2A5C] backdrop-blur transition hover:bg-[#1A5FA0] hover:text-white hover:shadow-[0_0_24px_rgba(26,95,160,0.4)] sm:w-auto"
-          >
-            <CalendarCheck className="h-4 w-4" /> Book an Appointment
-          </Link>
-        </div>
-      </Reveal>
+        <Reveal className="relative px-6 py-20 sm:px-12 sm:py-24 lg:px-16">
+          <Mark />
+          <h2 className="mt-5 max-w-2xl text-4xl font-normal leading-tight tracking-tight text-white sm:text-5xl">
+            Have a road, water or building project?
+          </h2>
+          <p className="mt-5 max-w-xl font-light leading-relaxed text-white/80 sm:text-lg">
+            Tell us what you need and our team will get back to you promptly.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <PillLink to="/contact?type=appointment#enquiry-form" variant="cyan" className="px-7 py-3">
+              <CalendarCheck className="h-4 w-4" /> Book an appointment
+            </PillLink>
+            <PillLink to="/equipment" variant="glass" className="px-7 py-3">
+              Hire our equipment <ArrowRight className="h-4 w-4" />
+            </PillLink>
+          </div>
+        </Reveal>
+      </div>
     </section>
   );
 }
@@ -520,13 +626,14 @@ function CallToAction() {
 /* ------------------------------------------------------------------ */
 export default function Home() {
   return (
-    <div className="overflow-x-hidden bg-white text-slate-800">
+    <div className="overflow-x-hidden bg-white">
       <Hero />
-      <HeroMessage />
-      <WhyChooseUs />
-      <WhatWeDo />
-      <Numbers />
-      <TrustedClients />
+      <Partners />
+      <Statement />
+      <Services />
+      <Process />
+      <FeaturedProjects />
+      <Strengths />
       <CallToAction />
     </div>
   );

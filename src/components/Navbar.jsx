@@ -1,35 +1,17 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import {
-  Menu,
-  X,
-  ChevronDown,
-  House,
-  Building2,
-  FolderKanban,
-  Truck,
-  Briefcase,
-  Mail,
-  Construction,
-  Droplets,
-  HardHat,
-} from "lucide-react";
+import { Menu, X, ChevronDown, Construction, Droplets, HardHat } from "lucide-react";
+import { pillClass } from "./ui";
 
 /*
-  COLORS (from the company profile)
-  Navbar background : profile grey  #E8EAEE
-  Mini top bar      : deep navy     #1B2A5C
-  Accent / links    : steel blue    #1A5FA0
-  Dropdown / drawer : soft off-white #F5F7FB
+  Clean white navbar: logo on the left, plain text links, a pill "Contact Us"
+  button on the right. The WhatsApp link floats in the bottom-right corner.
 */
 
 const WHATSAPP_NUMBER = "254717592811";
-const WHATSAPP_MESSAGE = "Hello Gragab Agencies, I would like to make an enquiry.";
 const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  WHATSAPP_MESSAGE
+  "Hello Gragab Agencies, I would like to make an enquiry."
 )}`;
-
-const TAGLINE = "Delivering Infrastructure Excellence Since 1997";
 
 /* Each sub-service has its own page */
 const serviceLinks = [
@@ -39,28 +21,15 @@ const serviceLinks = [
 ];
 
 const linksBeforeServices = [
-  { name: "Home", path: "/", icon: House, end: true },
-  { name: "About Us", path: "/about", icon: Building2 },
+  { name: "Home", path: "/", end: true },
+  { name: "About Us", path: "/about" },
 ];
 
 const linksAfterServices = [
-  { name: "Projects", path: "/projects", icon: FolderKanban },
-  { name: "Equipment", path: "/equipment", icon: Truck },
-  { name: "Careers", path: "/careers", icon: Briefcase },
+  { name: "Projects", path: "/projects" },
+  { name: "Equipment", path: "/equipment" },
+  { name: "Careers", path: "/careers" },
 ];
-
-const iconColor = "text-[#1A5FA0]";
-
-/* Glassy glow on hover */
-const glassHover =
-  "hover:bg-gradient-to-b hover:from-white/80 hover:to-white/30 hover:backdrop-blur-md " +
-  "hover:shadow-[0_0_16px_rgba(26,95,160,0.35),inset_0_1px_0_rgba(255,255,255,0.9)] " +
-  "hover:ring-1 hover:ring-white/80 hover:text-[#1A5FA0]";
-
-/* Underline that slides in on hover (sits inside the glass pill) */
-const underline =
-  "pointer-events-none absolute bottom-1 left-3 h-[2px] w-0 rounded-full bg-[#1A5FA0] " +
-  "transition-all duration-300 group-hover:w-[calc(100%-1.5rem)]";
 
 const WhatsAppIcon = ({ className = "" }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
@@ -68,129 +37,83 @@ const WhatsAppIcon = ({ className = "" }) => (
   </svg>
 );
 
+
+const mobileLinkClass = ({ isActive }) =>
+  `block rounded-lg px-3 py-3 text-base transition-colors hover:bg-mist ${
+    isActive ? "text-steel" : "text-ink"
+  }`;
+
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
 
-  useEffect(() => {
+  // Close menus whenever the route changes
+  const routeKey = location.pathname + location.hash;
+  const [prevRouteKey, setPrevRouteKey] = useState(routeKey);
+  if (routeKey !== prevRouteKey) {
+    setPrevRouteKey(routeKey);
     setMobileOpen(false);
     setServicesOpen(false);
-  }, [location.pathname, location.hash]);
+  }
+
+  // Glass background once the page is scrolled
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // On the home page the bar floats, see-through, over the hero video
+  const isHome = location.pathname === "/";
+  const overHero = isHome && !scrolled && !mobileOpen;
 
   const desktopLinkClass = ({ isActive }) =>
-    `group relative flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-all duration-300 ${glassHover} ${
-      isActive ? "text-[#1A5FA0]" : "text-[#1B2A5C]"
+    `relative whitespace-nowrap rounded-full px-3 py-2 text-[15px] transition-colors duration-200 ${
+      overHero
+        ? isActive
+          ? "text-white"
+          : "text-white/80 hover:text-white"
+        : isActive
+        ? "text-steel"
+        : "text-ink hover:text-steel"
     }`;
-
-  const mobileLinkClass = ({ isActive }) =>
-    `flex items-center gap-3 rounded-lg px-3 py-2 text-base font-semibold transition-all duration-300 ${glassHover} ${
-      isActive ? "text-[#1A5FA0]" : "text-[#1B2A5C]"
-    }`;
-
-  const ctaClass =
-    "inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-300 " +
-    "bg-[#1A5FA0] text-white hover:bg-[#1B2A5C] hover:shadow-[0_0_18px_rgba(26,95,160,0.55)]";
 
   return (
-    <header className="sticky top-0 z-50 w-full">
-      <style>{`
-        /* WhatsApp pop in / out */
-        @keyframes waPop {
-          0%, 100% { transform: scale(0.85); opacity: 0.85; }
-          50%      { transform: scale(1.2);  opacity: 1; }
-        }
-        @keyframes waRing {
-          0%   { transform: scale(1);   opacity: 0.6; }
-          100% { transform: scale(2.2); opacity: 0; }
-        }
-        .wa-pop  { animation: waPop 2s ease-in-out infinite; }
-        .wa-ring { animation: waRing 2s ease-out infinite; }
+    <>
+      <header
+        className={`${isHome ? "fixed" : "sticky"} inset-x-0 top-0 z-50 w-full transition-all duration-300 ${
+          overHero
+            ? "bg-gradient-to-b from-black/40 to-transparent"
+            : "bg-white/85 shadow-[0_1px_0_rgba(27,42,92,0.06),0_8px_30px_rgba(27,42,92,0.06)] backdrop-blur-xl"
+        }`}
+      >
+        {/* reading progress */}
+        <span aria-hidden="true" className="scroll-progress absolute inset-x-0 bottom-0 h-[2px] bg-cyan" />
 
-        /* Single tagline: comes in from the left edge, crosses the bar, goes out on the right,
-           then starts again. Slower = bigger number (24s). */
-        @keyframes taglineCross {
-          from { left: 0;    transform: translateX(-100%); }
-          to   { left: 100%; transform: translateX(0); }
-        }
-        .tagline-move { animation: taglineCross 24s linear infinite; will-change: left, transform; }
-        .ticker:hover .tagline-move { animation-play-state: paused; }
-        .ticker-fade {
-          -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-                  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .wa-pop, .wa-ring { animation: none; }
-          .tagline-move { animation: none; left: 50%; transform: translateX(-50%); }
-        }
-      `}</style>
-
-      {/* MINI TOP BAR: one slowly moving tagline + fixed WhatsApp icon */}
-      <div className="bg-[#1B2A5C] text-white">
-        <div className="mx-auto flex h-9 max-w-[1600px] items-center">
-          <div className="ticker ticker-fade relative h-9 flex-1 overflow-hidden">
-            <p className="tagline-move absolute top-1/2 -translate-y-1/2 whitespace-nowrap text-[11px] font-medium italic uppercase tracking-[0.14em] sm:text-xs">
-              {TAGLINE}
-            </p>
-          </div>
-
-          <div className="flex shrink-0 items-center px-4 sm:px-6 lg:px-12">
-            <a
-              href={WHATSAPP_LINK}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Chat with Gragab Agencies on WhatsApp"
-              title="Chat on WhatsApp"
-              className="relative flex h-6 w-6 items-center justify-center"
-            >
-              <span className="wa-ring absolute inset-0 rounded-full bg-[#25D366]" />
-              <span className="wa-pop relative flex h-6 w-6 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md">
-                <WhatsAppIcon className="h-3.5 w-3.5" />
-              </span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* MAIN NAVBAR */}
-      <nav className="border-b border-slate-300 bg-[#E8EAEE] text-[#1B2A5C] shadow-md">
-        <div className="mx-auto flex h-20 max-w-[1600px] items-center px-4 sm:px-6 lg:px-12">
-          {/* LOGO: glassy glow + pop up on hover */}
-          <Link
-            to="/"
-            aria-label="Gragab Agencies Company Limited home"
-            className="group relative mr-auto flex shrink-0 items-center overflow-hidden rounded-2xl px-2 py-1 transition-all duration-300 ease-out
-              hover:-translate-y-1 hover:scale-110
-              hover:bg-gradient-to-br hover:from-white/90 hover:via-white/50 hover:to-white/20
-              hover:backdrop-blur-md hover:ring-1 hover:ring-white/90
-              hover:shadow-[0_10px_28px_rgba(26,95,160,0.35),0_0_22px_rgba(39,181,232,0.45),inset_0_1px_0_rgba(255,255,255,1)]"
-          >
+        <nav className="mx-auto flex h-[76px] max-w-7xl items-center px-4 sm:px-6 lg:px-8">
+          <Link to="/" viewTransition aria-label="Gragab Agencies Company Limited home" className="mr-auto shrink-0">
             <img
-              src="/GragabSharplogo.png"
+              src={overHero ? "/media/logo-on-dark.webp" : "/media/logo.webp"}
               alt="Gragab Agencies Company Limited"
-              className="relative z-10 block h-14 w-auto object-contain transition-all duration-300 group-hover:drop-shadow-[0_0_8px_rgba(39,181,232,0.55)] lg:h-16"
-            />
-            {/* glass shine that sweeps across on hover */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 -translate-x-full -skew-x-12 bg-gradient-to-r from-transparent via-white/70 to-transparent opacity-0 transition-all duration-700 ease-out group-hover:translate-x-[220%] group-hover:opacity-100"
+              width="68"
+              height="52"
+              className="block h-[52px] w-auto object-contain"
             />
           </Link>
 
           {/* DESKTOP NAV */}
-          <ul className="ml-auto hidden items-center gap-2 xl:flex">
-            {linksBeforeServices.map(({ name, path, icon: Icon, end }) => (
+          <ul className="hidden items-center gap-1 lg:flex">
+            {linksBeforeServices.map(({ name, path, end }) => (
               <li key={path}>
-                <NavLink to={path} end={end} className={desktopLinkClass}>
-                  <Icon className={`h-4 w-4 ${iconColor}`} />
-                  <span>{name}</span>
-                  <span className={underline} />
+                <NavLink to={path} end={end} viewTransition className={desktopLinkClass}>
+                  {name}
                 </NavLink>
               </li>
             ))}
 
-            {/* SERVICES: click goes to the general Services page, dropdown items go to their own pages */}
             <li
               className="relative"
               onMouseEnter={() => setServicesOpen(true)}
@@ -200,99 +123,84 @@ export default function Navbar() {
                 if (!e.currentTarget.contains(e.relatedTarget)) setServicesOpen(false);
               }}
             >
-              <NavLink to="/services" end className={desktopLinkClass}>
-                <Construction className={`h-4 w-4 ${iconColor}`} />
-                <span>Services</span>
+              <NavLink to="/services" end viewTransition className={(s) => `${desktopLinkClass(s)} flex items-center gap-1`}>
+                Services
                 <ChevronDown
-                  className={`h-4 w-4 transition-transform duration-300 ${
-                    servicesOpen ? "rotate-180" : ""
-                  }`}
+                  className={`h-4 w-4 transition-transform duration-200 ${servicesOpen ? "rotate-180" : ""}`}
                 />
-                <span className={underline} />
               </NavLink>
 
               <div
-                className={`absolute left-0 top-full w-80 rounded-xl border border-white/70 bg-[#F5F7FB]/95 p-2 shadow-xl backdrop-blur-md transition-all duration-200 ${
-                  servicesOpen
-                    ? "visible translate-y-0 opacity-100"
-                    : "invisible -translate-y-2 opacity-0"
+                className={`absolute left-1/2 top-full w-80 -translate-x-1/2 pt-3 transition-all duration-200 ${
+                  servicesOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"
                 }`}
               >
-                {serviceLinks.map(({ name, path, icon: Icon }) => (
-                  <NavLink
-                    key={path}
-                    to={path}
-                    className={({ isActive }) =>
-                      `flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition-all duration-300 ${glassHover} ${
-                        isActive ? "text-[#1A5FA0]" : "text-[#1B2A5C]"
-                      }`
-                    }
-                  >
-                    <Icon className={`h-[18px] w-[18px] shrink-0 ${iconColor}`} />
-                    <span>{name}</span>
-                  </NavLink>
-                ))}
+                <div className="rounded-2xl bg-white p-2 shadow-[0_12px_40px_rgba(27,42,92,0.14)] ring-1 ring-slate-100">
+                  {serviceLinks.map(({ name, path, icon: Icon }) => (
+                    <NavLink
+                      key={path}
+                      to={path}
+                      className={({ isActive }) =>
+                        `flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition-colors hover:bg-mist ${
+                          isActive ? "text-steel" : "text-ink"
+                        }`
+                      }
+                    >
+                      <Icon className="h-[18px] w-[18px] shrink-0 text-steel" />
+                      {name}
+                    </NavLink>
+                  ))}
+                </div>
               </div>
             </li>
 
-            {linksAfterServices.map(({ name, path, icon: Icon }) => (
+            {linksAfterServices.map(({ name, path }) => (
               <li key={path}>
-                <NavLink to={path} className={desktopLinkClass}>
-                  <Icon className={`h-4 w-4 ${iconColor}`} />
-                  <span>{name}</span>
-                  <span className={underline} />
-                </NavLink>
-              </li>
-            ))}
-
-            {/* CONTACT AS CTA BUTTON */}
-            <li className="ml-2">
-              <Link to="/contact" className={ctaClass}>
-                <Mail className="h-4 w-4" />
-                <span>Contact</span>
-              </Link>
-            </li>
-          </ul>
-
-          {/* MOBILE CONTROLS */}
-          <div className="ml-auto flex items-center gap-2 xl:hidden">
-            <button
-              type="button"
-              onClick={() => setMobileOpen((o) => !o)}
-              aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-              aria-expanded={mobileOpen}
-              className="rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#1A5FA0]"
-            >
-              {mobileOpen ? (
-                <X className={`h-7 w-7 ${iconColor}`} />
-              ) : (
-                <Menu className={`h-7 w-7 ${iconColor}`} />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* MOBILE DRAWER */}
-        <div
-          className={`overflow-hidden border-slate-300 bg-[#F5F7FB] transition-all duration-300 xl:hidden ${
-            mobileOpen ? "max-h-[700px] border-t opacity-100" : "max-h-0 opacity-0"
-          }`}
-        >
-          <ul className="flex flex-col space-y-2 px-6 py-5">
-            {linksBeforeServices.map(({ name, path, icon: Icon, end }) => (
-              <li key={path}>
-                <NavLink to={path} end={end} className={mobileLinkClass}>
-                  <Icon className={`h-5 w-5 ${iconColor}`} />
+                <NavLink to={path} viewTransition className={desktopLinkClass}>
                   {name}
                 </NavLink>
               </li>
             ))}
 
-            {/* Services: the label opens the Services page, the arrow opens the sub-menu */}
+            <li className="ml-3">
+              <Link to="/contact" viewTransition className={pillClass(overHero ? "glass" : "solid", "px-5 py-2")}>
+                Contact Us
+              </Link>
+            </li>
+          </ul>
+
+          {/* MOBILE TOGGLE */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((o) => !o)}
+            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobileOpen}
+            className={`rounded-md p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-steel lg:hidden ${
+              overHero ? "text-white" : "text-navy"
+            }`}
+          >
+            {mobileOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
+          </button>
+        </nav>
+
+        {/* MOBILE DRAWER */}
+        <div
+          className={`overflow-hidden border-slate-100 bg-white transition-all duration-300 lg:hidden ${
+            mobileOpen ? "max-h-[640px] border-t opacity-100" : "max-h-0 opacity-0"
+          }`}
+        >
+          <ul className="flex flex-col px-4 py-4 sm:px-6">
+            {linksBeforeServices.map(({ name, path, end }) => (
+              <li key={path}>
+                <NavLink to={path} end={end} className={mobileLinkClass}>
+                  {name}
+                </NavLink>
+              </li>
+            ))}
+
             <li>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center">
                 <NavLink to="/services" end className={(s) => `${mobileLinkClass(s)} flex-1`}>
-                  <Construction className={`h-5 w-5 ${iconColor}`} />
                   Services
                 </NavLink>
                 <button
@@ -300,30 +208,27 @@ export default function Navbar() {
                   onClick={() => setServicesOpen((o) => !o)}
                   aria-expanded={servicesOpen}
                   aria-label="Show service pages"
-                  className={`rounded-lg p-2 text-[#1B2A5C] transition-all duration-300 ${glassHover}`}
+                  className="rounded-lg p-3 text-ink hover:bg-mist"
                 >
                   <ChevronDown
-                    className={`h-[18px] w-[18px] transition-transform duration-300 ${
-                      servicesOpen ? "rotate-180" : ""
-                    }`}
+                    className={`h-[18px] w-[18px] transition-transform duration-200 ${servicesOpen ? "rotate-180" : ""}`}
                   />
                 </button>
               </div>
 
               {servicesOpen && (
-                <div className="ml-5 mt-1 border-l-2 border-[#1A5FA0]/40 pl-3">
+                <div className="mb-1 ml-4 border-l-2 border-cyan/50 pl-2">
                   {serviceLinks.map(({ name, path, icon: Icon }) => (
                     <NavLink
                       key={path}
                       to={path}
-                      onClick={() => setMobileOpen(false)}
                       className={({ isActive }) =>
-                        `flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm font-semibold transition-all duration-300 ${glassHover} ${
-                          isActive ? "text-[#1A5FA0]" : "text-slate-700"
+                        `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-mist ${
+                          isActive ? "text-steel" : "text-slate-600"
                         }`
                       }
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-4 w-4 text-steel" />
                       {name}
                     </NavLink>
                   ))}
@@ -331,29 +236,34 @@ export default function Navbar() {
               )}
             </li>
 
-            {linksAfterServices.map(({ name, path, icon: Icon }) => (
+            {linksAfterServices.map(({ name, path }) => (
               <li key={path}>
                 <NavLink to={path} className={mobileLinkClass}>
-                  <Icon className={`h-5 w-5 ${iconColor}`} />
                   {name}
                 </NavLink>
               </li>
             ))}
 
-            <li className="pt-2">
-              <Link
-                to="/contact"
-                onClick={() => setMobileOpen(false)}
-                className={`${ctaClass} w-full py-2.5`}
-              >
-                <Mail className="h-5 w-5" />
-                <span>Contact</span>
+            <li className="pt-3">
+              <Link to="/contact" className={pillClass("solid", "w-full py-3")}>
+                Contact Us
               </Link>
             </li>
           </ul>
         </div>
-      </nav>
-    </header>
+      </header>
+
+      {/* FLOATING WHATSAPP BUTTON */}
+      <a
+        href={WHATSAPP_LINK}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with Gragab Agencies on WhatsApp"
+        title="Chat on WhatsApp"
+        className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(0,0,0,0.2)] transition-transform duration-300 hover:scale-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40"
+      >
+        <WhatsAppIcon className="h-7 w-7" />
+      </a>
+    </>
   );
 }
-

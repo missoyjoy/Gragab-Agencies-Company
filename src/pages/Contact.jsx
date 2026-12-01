@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   Phone,
@@ -9,13 +9,11 @@ import {
   CheckCircle2,
   AlertCircle,
   Navigation,
+  ChevronRight,
+  ArrowUpRight,
+  Clock,
 } from "lucide-react";
-
-/*
-  COLORS (from the company profile + logo)
-  Deep navy #1B2A5C   Steel blue #1A5FA0   Cyan accent #27B5E8
-  Bright blue #1D6FD0   Soft off-white #F5F7FB   Faded blue #EEF3FA / #E4EDF8
-*/
+import { Reveal, pillClass } from "../components/ui";
 
 /* ------------------------------------------------------------------ */
 /* SETTINGS: change these in one place                                 */
@@ -38,11 +36,8 @@ const ADDRESS_QUERY = "Old Mombasa Road, opposite JKIA, Nairobi, Kenya";
 const MAP_EMBED = `https://www.google.com/maps?q=${encodeURIComponent(ADDRESS_QUERY)}&output=embed`;
 const DIRECTIONS_LINK = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(ADDRESS_QUERY)}`;
 
-// Placeholder hero image: public/Truck.jpeg
-const HERO_IMAGE = "/Truck.jpeg";
-
 /* ------------------------------------------------------------------ */
-/* DATA (from the company profile)                                     */
+/* DATA                                                                */
 /* ------------------------------------------------------------------ */
 
 const WhatsAppIcon = ({ className = "" }) => (
@@ -52,34 +47,10 @@ const WhatsAppIcon = ({ className = "" }) => (
 );
 
 const quickCards = [
-  {
-    key: "call",
-    icon: Phone,
-    title: "Call Us",
-    lines: [PHONE_1, PHONE_2],
-    cta: { label: "Call Now", href: PHONE_1.href },
-  },
-  {
-    key: "email",
-    icon: Mail,
-    title: "Email Us",
-    lines: [{ label: EMAIL, href: `mailto:${EMAIL}` }],
-    cta: { label: "Send an Email", href: `mailto:${EMAIL}` },
-  },
-  {
-    key: "visit",
-    icon: MapPin,
-    title: "Visit Us",
-    lines: [{ label: "Old Mombasa Road, Opp. JKIA, Next to AfroDrip Ltd, Nairobi" }],
-    cta: { label: "Get Directions", href: DIRECTIONS_LINK, external: true },
-  },
-  {
-    key: "whatsapp",
-    icon: WhatsAppIcon,
-    title: "WhatsApp",
-    lines: [{ label: "Chat with our team on WhatsApp" }],
-    cta: { label: "Open WhatsApp", href: WHATSAPP_LINK, external: true },
-  },
+  { key: "call", icon: Phone, title: "Call us", detail: PHONE_1.label, sub: PHONE_2.label, href: PHONE_1.href },
+  { key: "email", icon: Mail, title: "Email us", detail: EMAIL, href: `mailto:${EMAIL}`, small: true },
+  { key: "whatsapp", icon: WhatsAppIcon, title: "WhatsApp", detail: "Chat with our team", href: WHATSAPP_LINK, external: true },
+  { key: "visit", icon: MapPin, title: "Visit us", detail: "Old Mombasa Road, Opp. JKIA", href: DIRECTIONS_LINK, external: true },
 ];
 
 const typeOptions = [
@@ -97,179 +68,71 @@ const serviceOptions = [
   "Not sure yet",
 ];
 
-/* ------------------------------------------------------------------ */
-/* HELPERS                                                             */
-/* ------------------------------------------------------------------ */
-
-function useInView(threshold = 0.2) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
-/* Slides / fades its children in when they scroll into view */
-function Reveal({ children, from = "up", delay = 0, duration = 1100, className = "" }) {
-  const [ref, inView] = useInView(0.15);
-  const hidden = from === "right" ? "translate-x-28 opacity-0" : "translate-y-8 opacity-0";
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms`, transitionDuration: `${duration}ms` }}
-      className={`transition-all ease-out motion-reduce:transition-none ${
-        inView ? "translate-x-0 translate-y-0 opacity-100" : hidden
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
-function SectionHeading({ eyebrow, title, intro }) {
-  return (
-    <Reveal className="text-center">
-      <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#1A5FA0]">
-        {eyebrow}
-      </span>
-      <h2 className="mt-2 text-3xl font-extrabold text-[#1B2A5C] sm:text-4xl">{title}</h2>
-      <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
-      {intro && <p className="mx-auto mt-5 max-w-3xl text-slate-600">{intro}</p>}
-    </Reveal>
-  );
-}
+const OFFICE_HOURS = [
+  ["Monday – Friday", "8:00 AM – 5:00 PM"],
+  ["Saturday, Sunday & public holidays", "Closed"],
+];
 
 const fieldClass =
-  "w-full rounded-lg border border-slate-300 bg-white/80 px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#1A5FA0] focus:ring-2 focus:ring-[#27B5E8]/40";
+  "w-full rounded-xl border-0 bg-white px-4 py-3 text-sm text-ink outline-none ring-1 ring-slate-200 transition placeholder:text-ink/35 focus:ring-2 focus:ring-cyan";
+const labelClass = "mb-1.5 block text-sm font-medium text-navy";
 
 /* ------------------------------------------------------------------ */
-/* 1. HERO                                                             */
+/* HERO + QUICK CONTACT                                                */
 /* ------------------------------------------------------------------ */
 function Hero() {
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => setLoaded(true), []);
-
   return (
-    <section className="relative h-[60vh] max-h-[640px] min-h-[380px] overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
-      <img
-        src={HERO_IMAGE}
-        alt="Gragab Agencies plant and equipment"
-        onError={(e) => (e.currentTarget.style.display = "none")}
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0d1636]/85 via-[#0d1636]/35 to-[#0d1636]/20" />
-
-      <div className="relative z-10 flex h-full flex-col justify-between px-6 py-8 lg:px-16 xl:px-24">
-        <nav aria-label="Breadcrumb" className="text-sm text-white/75">
-          <Link to="/" className="hover:text-white">Home</Link>
-          <span className="mx-2">/</span>
-          <span className="text-white">Contact Us</span>
-        </nav>
-
-        <div
-          className={`pb-4 transition-all duration-1000 ${
-            loaded ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-          }`}
-        >
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#27B5E8]/70 bg-[#27B5E8]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#27B5E8] backdrop-blur">
-            We’d love to hear from you
-          </span>
-          <h1 className="mt-4 max-w-4xl text-3xl font-extrabold leading-tight text-white drop-shadow-lg sm:text-5xl">
-            Contact Us
-          </h1>
-          <p className="mt-3 max-w-2xl text-base text-white/85 sm:text-lg">
-            Tenders, quotations, appointments or careers, our team is ready to help.
-          </p>
-          <div className="mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
+    <section className="relative overflow-hidden bg-mist">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-0 h-[420px] w-[420px] rounded-full bg-cyan/15 blur-[110px]" />
+      <div className="relative mx-auto grid max-w-7xl gap-12 px-4 pb-20 pt-8 sm:px-6 lg:grid-cols-12 lg:items-end lg:px-8 lg:pt-10">
+        <div className="lg:col-span-6">
+          <nav aria-label="Breadcrumb" className="mb-10 flex items-center gap-1 text-sm text-ink/55">
+            <Link to="/" viewTransition className="hover:text-steel">Home</Link>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <span aria-current="page" className="text-ink/80">Contact Us</span>
+          </nav>
+          <Reveal>
+            <span className="inline-flex items-center gap-2 rounded-full border border-steel/20 bg-white px-4 py-1.5 text-xs font-medium text-steel shadow-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan" /> We’d love to hear from you
+            </span>
+            <h1 className="mt-6 text-4xl font-medium leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+              Let’s talk about <span className="text-steel">your project</span>
+            </h1>
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-ink/70 sm:text-lg">
+              Tenders, quotations, plant hire, appointments or careers: our team is ready to help.
+            </p>
+          </Reveal>
         </div>
-      </div>
-    </section>
-  );
-}
 
-/* ------------------------------------------------------------------ */
-/* 2. QUICK CONTACT CARDS                                              */
-/* ------------------------------------------------------------------ */
-function QuickContact() {
-  return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#EEF3FA] via-[#F5F7FB] to-[#E4EDF8] py-12 sm:py-16">
-      <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#27B5E8]/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-28 -right-24 h-80 w-80 rounded-full bg-[#1D6FD0]/15 blur-3xl" />
-
-      <div className="relative mx-auto max-w-[1300px] px-4 sm:px-6">
-        <SectionHeading
-          eyebrow="Get in Touch"
-          title="Reach Us Directly"
-          intro="Choose the way that suits you best."
-        />
-
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-          {quickCards.map(({ key, icon: Icon, title, lines, cta }, i) => (
-            <Reveal key={key} delay={i * 150} className="h-full">
-              <div
-                className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white/60 p-7 text-center shadow-md ring-1 ring-white backdrop-blur-xl transition-all duration-500 ease-out
-                  hover:z-20 hover:-translate-y-3 hover:scale-[1.05] hover:bg-white/85 hover:ring-2 hover:ring-[#27B5E8]/60
-                  hover:shadow-[0_25px_70px_rgba(29,111,208,0.3),0_0_45px_rgba(39,181,232,0.45)]"
+        <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-6">
+          {quickCards.map(({ key, icon: Icon, title, detail, sub, href, external, small }, i) => (
+            <Reveal as="li" key={key} delay={i * 80}>
+              <a
+                href={href}
+                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="group flex h-full items-start gap-4 rounded-3xl bg-white p-5 shadow-[0_10px_30px_rgba(27,42,92,0.07)] ring-1 ring-slate-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(27,42,92,0.14)]"
               >
-                <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#1D6FD0] to-[#27B5E8]" />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/70 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-
-                <div className="relative flex flex-1 flex-col items-center">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1D6FD0] to-[#27B5E8] shadow-md transition-shadow duration-500 group-hover:shadow-[0_0_22px_rgba(39,181,232,0.8)]">
-                    <Icon className="h-7 w-7 text-white" />
-                  </span>
-                  <h3 className="mt-5 text-lg font-bold text-[#1D6FD0]">{title}</h3>
-
-                  <div className="mt-3 flex-1 space-y-1 text-sm text-slate-600">
-                    {lines.map((line) =>
-                      line.href ? (
-                        <a
-                          key={line.label}
-                          href={line.href}
-                          className="block break-words font-semibold text-[#1B2A5C] hover:text-[#1A5FA0] hover:underline"
-                        >
-                          {line.label}
-                        </a>
-                      ) : (
-                        <p key={line.label}>{line.label}</p>
-                      )
-                    )}
-                  </div>
-
-                  <a
-                    href={cta.href}
-                    {...(cta.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="mt-6 block w-full rounded-lg bg-[#1A5FA0] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-[#1B2A5C] hover:shadow-[0_0_22px_rgba(26,95,160,0.55)]"
-                  >
-                    {cta.label}
-                  </a>
-                </div>
-              </div>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-mist text-steel transition-colors group-hover:bg-steel group-hover:text-white">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs uppercase tracking-wider text-ink/50">{title}</span>
+                  <span className={`mt-1 block break-words font-medium text-navy ${small ? "text-[13px]" : "text-[15px]"}`}>{detail}</span>
+                  {sub && <span className="block text-[15px] font-medium text-navy">{sub}</span>}
+                </span>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-ink/30 transition-all group-hover:rotate-45 group-hover:text-steel" />
+              </a>
             </Reveal>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
 }
+
 /* ------------------------------------------------------------------ */
-/* 3. ENQUIRY / APPOINTMENT FORM + COMPANY DETAILS                     */
+/* ENQUIRY / APPOINTMENT FORM + COMPANY DETAILS                        */
+/* (form logic unchanged)                                              */
 /* ------------------------------------------------------------------ */
 const emptyForm = {
   name: "",
@@ -292,9 +155,11 @@ function EnquiryForm() {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | mailto | error
 
   // keep the selector in sync if the link is /contact?type=appointment
-  useEffect(() => {
+  const [prevUrlType, setPrevUrlType] = useState(urlType);
+  if (urlType !== prevUrlType) {
+    setPrevUrlType(urlType);
     if (typeOptions.some((t) => t.id === urlType)) setType(urlType);
-  }, [urlType]);
+  }
 
   const update = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -357,308 +222,219 @@ function EnquiryForm() {
   const done = status === "sent" || status === "mailto";
 
   return (
-    <section
-      id="enquiry-form"
-      className="w-full scroll-mt-32 bg-white py-12 sm:py-16"
-    >
-      <div className="w-full px-6 lg:px-16 xl:px-24">
-        <SectionHeading
-          eyebrow="Send Us a Message"
-          title="Enquiries & Appointments"
-          intro="Tell us what you need and we will respond promptly."
-        />
+    <section id="enquiry-form" className="scroll-mt-24 bg-white py-24 sm:py-28">
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        {/* FORM */}
+        <Reveal className="lg:col-span-7">
+          <div className="h-full rounded-[2rem] bg-mist p-6 ring-1 ring-slate-200/70 sm:p-10">
+            {done ? (
+              <div className="flex min-h-[420px] flex-col items-center justify-center text-center">
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-steel shadow-sm">
+                  <CheckCircle2 className="h-8 w-8" />
+                </span>
+                <h2 className="mt-6 text-2xl font-medium text-navy">{status === "sent" ? "Message sent" : "Almost there"}</h2>
+                <p className="mt-3 max-w-md text-ink/65">
+                  {status === "sent"
+                    ? "Thank you for contacting Gragab Agencies. Our team will get back to you promptly."
+                    : `Your email app should have opened with your message ready to send. If nothing opened, please write to us at ${EMAIL}.`}
+                </p>
+                <button type="button" onClick={() => setStatus("idle")} className={pillClass("solid", "mt-7")}>
+                  Send another message
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit}>
+                <p className="text-xs font-medium uppercase tracking-[0.22em] text-steel">Send us a message</p>
+                <h2 className="mt-3 text-3xl font-normal tracking-tight">Enquiries & appointments</h2>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
-          {/* FORM */}
-          <Reveal>
-            <div className="rounded-3xl bg-[#F5F7FB] p-6 shadow-md ring-1 ring-slate-200 sm:p-8">
-              {done ? (
-                <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#27B5E8]/20">
-                    <CheckCircle2 className="h-9 w-9 text-[#1A5FA0]" />
-                  </span>
-                  <h3 className="mt-5 text-2xl font-bold text-[#1B2A5C]">
-                    {status === "sent" ? "Message sent" : "Almost there"}
-                  </h3>
-                  <p className="mt-3 max-w-md text-slate-600">
-                    {status === "sent"
-                      ? "Thank you for contacting Gragab Agencies. Our team will get back to you promptly."
-                      : `Your email app should have opened with your message ready to send. If nothing opened, please write to us at ${EMAIL}.`}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setStatus("idle")}
-                    className="mt-6 rounded-lg bg-[#1A5FA0] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1B2A5C] hover:shadow-[0_0_22px_rgba(26,95,160,0.5)]"
-                  >
-                    Send Another Message
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit}>
-                  {/* what do you need? */}
-                  <p className="text-sm font-bold text-[#1B2A5C]">What do you need?</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                <fieldset className="mt-8">
+                  <legend className={labelClass}>What do you need?</legend>
+                  <div className="mt-1 flex flex-wrap gap-2">
                     {typeOptions.map((t) => (
                       <button
                         key={t.id}
                         type="button"
                         onClick={() => setType(t.id)}
                         aria-pressed={type === t.id}
-                        className={`rounded-full px-4 py-2 text-sm font-semibold transition-all duration-300 ${
-                          type === t.id
-                            ? "bg-[#1A5FA0] text-white shadow-[0_0_18px_rgba(26,95,160,0.45)]"
-                            : "bg-white text-[#1B2A5C] ring-1 ring-slate-300 hover:bg-[#E4EDF8]"
+                        className={`rounded-full px-4 py-2 text-sm transition-all duration-200 ${
+                          type === t.id ? "bg-navy text-white shadow-sm" : "bg-white text-ink/75 ring-1 ring-slate-200 hover:ring-steel"
                         }`}
                       >
                         {t.label}
                       </button>
                     ))}
                   </div>
+                </fieldset>
 
-                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="name" className="mb-1.5 block text-sm font-semibold text-[#1B2A5C]">
-                        Full name
-                      </label>
-                      <input id="name" name="name" required value={form.name} onChange={update} placeholder="Your name" className={fieldClass} />
-                    </div>
-                    <div>
-                      <label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-[#1B2A5C]">
-                        Email
-                      </label>
-                      <input id="email" name="email" type="email" required value={form.email} onChange={update} placeholder="you@example.com" className={fieldClass} />
-                    </div>
-                    <div>
-                      <label htmlFor="phone" className="mb-1.5 block text-sm font-semibold text-[#1B2A5C]">
-                        Phone
-                      </label>
-                      <input id="phone" name="phone" type="tel" value={form.phone} onChange={update} placeholder="+254 ..." className={fieldClass} />
-                    </div>
-
-                    {showService && (
-                      <div>
-                        <label htmlFor="service" className="mb-1.5 block text-sm font-semibold text-[#1B2A5C]">
-                          Service
-                        </label>
-                        <select id="service" name="service" value={form.service} onChange={update} className={fieldClass}>
-                          <option value="">Select a service</option>
-                          {serviceOptions.map((s) => (
-                            <option key={s} value={s}>{s}</option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-
-                    {type === "appointment" && (
-                      <>
-                        <div>
-                          <label htmlFor="date" className="mb-1.5 block text-sm font-semibold text-[#1B2A5C]">
-                            Preferred date
-                          </label>
-                          <input id="date" name="date" type="date" min={today} required value={form.date} onChange={update} className={fieldClass} />
-                        </div>
-                        <div>
-                          <label htmlFor="time" className="mb-1.5 block text-sm font-semibold text-[#1B2A5C]">
-                            Preferred time
-                          </label>
-                          <input id="time" name="time" type="time" required value={form.time} onChange={update} className={fieldClass} />
-                        </div>
-                      </>
-                    )}
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="name" className={labelClass}>Full name</label>
+                    <input id="name" name="name" required autoComplete="name" value={form.name} onChange={update} placeholder="Your name" className={fieldClass} />
+                  </div>
+                  <div>
+                    <label htmlFor="email" className={labelClass}>Email</label>
+                    <input id="email" name="email" type="email" required autoComplete="email" value={form.email} onChange={update} placeholder="you@example.com" className={fieldClass} />
+                  </div>
+                  <div>
+                    <label htmlFor="phone" className={labelClass}>Phone</label>
+                    <input id="phone" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={update} placeholder="+254 ..." className={fieldClass} />
                   </div>
 
-                  <div className="mt-4">
-                    <label htmlFor="message" className="mb-1.5 block text-sm font-semibold text-[#1B2A5C]">
-                      Message
-                    </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      rows={5}
-                      required
-                      value={form.message}
-                      onChange={update}
-                      placeholder={
-                        type === "appointment"
-                          ? "Tell us what you would like to discuss"
-                          : type === "careers"
-                          ? "Tell us about yourself and the role you are interested in"
-                          : "How can we help?"
-                      }
-                      className={fieldClass}
-                    />
-                  </div>
-
-                  {/* hidden spam trap */}
-                  <input
-                    type="text"
-                    name="_gotcha"
-                    value={form._gotcha}
-                    onChange={update}
-                    tabIndex={-1}
-                    autoComplete="off"
-                    className="hidden"
-                    aria-hidden="true"
-                  />
-
-                  {status === "error" && (
-                    <p className="mt-4 flex items-start gap-2 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                      Something went wrong and your message was not sent. Please try again, or
-                      email us at {EMAIL}.
-                    </p>
+                  {showService && (
+                    <div>
+                      <label htmlFor="service" className={labelClass}>Service</label>
+                      <select id="service" name="service" value={form.service} onChange={update} className={fieldClass}>
+                        <option value="">Select a service</option>
+                        {serviceOptions.map((s) => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                    </div>
                   )}
 
-                  <button
-                    type="submit"
-                    disabled={status === "sending"}
-                    className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1A5FA0] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#1B2A5C] hover:shadow-[0_0_24px_rgba(26,95,160,0.5)] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
-                  >
-                    {status === "sending" ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" /> Sending...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="h-4 w-4" />
-                        {type === "appointment" ? "Book Appointment" : type === "quote" ? "Request Quote" : "Send Message"}
-                      </>
-                    )}
-                  </button>
-                </form>
-              )}
-            </div>
-          </Reveal>
+                  {type === "appointment" && (
+                    <>
+                      <div>
+                        <label htmlFor="date" className={labelClass}>Preferred date</label>
+                        <input id="date" name="date" type="date" min={today} required value={form.date} onChange={update} className={fieldClass} />
+                      </div>
+                      <div>
+                        <label htmlFor="time" className={labelClass}>Preferred time</label>
+                        <input id="time" name="time" type="time" required value={form.time} onChange={update} className={fieldClass} />
+                      </div>
+                    </>
+                  )}
+                </div>
 
-          {/* COMPANY DETAILS */}
-          <Reveal from="right" delay={200} duration={1400}>
-            <div className="h-full rounded-3xl bg-gradient-to-br from-[#E4EDF8] to-[#EEF3FA] p-6 shadow-md ring-1 ring-white sm:p-8">
-              <h3 className="text-xl font-bold text-[#1B2A5C]">Company Details</h3>
-              <div className="mt-3 h-1 w-12 rounded-full bg-[#27B5E8]" />
+                <div className="mt-4">
+                  <label htmlFor="message" className={labelClass}>Message</label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows={5}
+                    required
+                    value={form.message}
+                    onChange={update}
+                    placeholder={
+                      type === "appointment"
+                        ? "Tell us what you would like to discuss"
+                        : type === "careers"
+                        ? "Tell us about yourself and the role you are interested in"
+                        : "How can we help?"
+                    }
+                    className={fieldClass}
+                  />
+                </div>
 
-              <dl className="mt-6 space-y-5 text-sm">
+                {/* hidden spam trap */}
+                <input type="text" name="_gotcha" value={form._gotcha} onChange={update} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+
+                {status === "error" && (
+                  <p className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    Something went wrong and your message was not sent. Please try again, or email us at {EMAIL}.
+                  </p>
+                )}
+
+                <button type="submit" disabled={status === "sending"} className={pillClass("solid", "mt-7 w-full px-8 py-3.5 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto")}>
+                  {status === "sending" ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" /> Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" />
+                      {type === "appointment" ? "Book appointment" : type === "quote" ? "Request quote" : "Send message"}
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+          </div>
+        </Reveal>
+
+        {/* COMPANY DETAILS */}
+        <Reveal delay={150} className="lg:col-span-5">
+          <aside className="bg-grid relative h-full overflow-hidden rounded-[2rem] bg-deep p-7 text-white sm:p-10">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-steel/40 blur-3xl" />
+            <div className="relative">
+              <h2 className="text-2xl font-medium">Company details</h2>
+              <dl className="mt-8 space-y-6 text-sm">
                 <div>
-                  <dt className="text-[11px] font-bold uppercase tracking-wider text-[#1A5FA0]">
-                    Physical Address
+                  <dt className="text-xs uppercase tracking-wider text-white/50">Physical address</dt>
+                  <dd className="mt-1.5 text-base text-white/90">Old Mombasa Road, Opposite JKIA, Next to AfroDrip Ltd, Nairobi</dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-white/50">Postal address</dt>
+                  <dd className="mt-1.5 text-base text-white/90">P.O Box 6954-00300, Nairobi, Kenya</dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-white/50">PIN No.</dt>
+                  <dd className="mt-1.5 font-mono text-base text-white/90">P051362918W</dd>
+                </div>
+                <div>
+                  <dt className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-white/50">
+                    <Clock className="h-3.5 w-3.5" /> Office hours
                   </dt>
-                  <dd className="mt-1 font-semibold text-[#1B2A5C]">
-                    Old Mombasa Road, Opposite JKIA, Next to AfroDrip Ltd, Nairobi
+                  <dd className="mt-2 space-y-1.5">
+                    {OFFICE_HOURS.map(([d, t]) => (
+                      <div key={d} className="flex justify-between gap-4">
+                        <span className="text-white/70">{d}</span>
+                        <span className="text-white/90">{t}</span>
+                      </div>
+                    ))}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-bold uppercase tracking-wider text-[#1A5FA0]">
-                    Postal Address
-                  </dt>
-                  <dd className="mt-1 font-semibold text-[#1B2A5C]">
-                    P.O Box 6954-00300, Nairobi, Kenya
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] font-bold uppercase tracking-wider text-[#1A5FA0]">
-                    PIN No.
-                  </dt>
-                  <dd className="mt-1 font-mono font-semibold text-[#1B2A5C]">P051362918W</dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] font-bold uppercase tracking-wider text-[#1A5FA0]">
-                    NCA Registrations
-                  </dt>
+                  <dt className="text-xs uppercase tracking-wider text-white/50">NCA registrations</dt>
                   <dd className="mt-2 space-y-2">
                     {[
                       ["Roads", "3026/R/0314", "NCA 1"],
                       ["Water", "3026/W/1014", "NCA 2"],
                       ["Building", "3026/B/1014", "NCA 2"],
                     ].map(([name, reg, cls]) => (
-                      <div
-                        key={reg}
-                        className="flex items-center justify-between gap-3 rounded-lg bg-white/70 px-3 py-2 ring-1 ring-white"
-                      >
-                        <span className="font-semibold text-[#1B2A5C]">{name}</span>
-                        <span className="font-mono text-xs font-bold text-slate-600">{reg}</span>
-                        <span className="rounded-full bg-[#1A5FA0] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                          {cls}
-                        </span>
+                      <div key={reg} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5">
+                        <span className="text-white/90">{name}</span>
+                        <span className="font-mono text-xs text-white/60">{reg}</span>
+                        <span className="rounded-full bg-cyan/20 px-2.5 py-0.5 text-[11px] font-medium text-cyan">{cls}</span>
                       </div>
                     ))}
                   </dd>
                 </div>
               </dl>
             </div>
-          </Reveal>
-        </div>
+          </aside>
+        </Reveal>
       </div>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* 4. MAP                                                              */
+/* MAP                                                                 */
 /* ------------------------------------------------------------------ */
 function MapSection() {
   return (
-    <section className="relative w-full bg-[#E8EAEE]">
-      <iframe
-        title="Gragab Agencies location, Old Mombasa Road opposite JKIA"
-        src={MAP_EMBED}
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-        className="block h-[420px] w-full border-0 sm:h-[460px]"
-      />
-
-      {/* glass card over the map */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 p-4 sm:p-8 lg:px-16 xl:px-24">
-        <div className="pointer-events-auto max-w-sm rounded-2xl bg-white/75 p-5 shadow-xl ring-1 ring-white backdrop-blur-xl">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#1A5FA0]">
-            Find Us
-          </p>
-          <p className="mt-1 font-bold text-[#1B2A5C]">Gragab Agencies Company Limited</p>
-          <p className="mt-1 text-sm text-slate-600">
-            Old Mombasa Road, Opposite JKIA, Next to AfroDrip Ltd, Nairobi
-          </p>
-          <a
-            href={DIRECTIONS_LINK}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#1A5FA0] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1B2A5C] hover:shadow-[0_0_22px_rgba(26,95,160,0.5)]"
-          >
-            <Navigation className="h-4 w-4" /> Get Directions
-          </a>
+    <section className="bg-white px-4 pb-16 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-mist ring-1 ring-slate-200/70">
+        <iframe
+          title="Gragab Agencies location, Old Mombasa Road opposite JKIA"
+          src={MAP_EMBED}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="block h-[440px] w-full border-0 sm:h-[500px]"
+        />
+        <div className="pointer-events-none absolute inset-x-0 top-0 p-4 sm:p-8">
+          <div className="pointer-events-auto max-w-sm rounded-3xl border border-white/70 bg-white/85 p-6 shadow-[0_18px_50px_rgba(27,42,92,0.2)] backdrop-blur-xl">
+            <p className="text-xs uppercase tracking-wider text-steel">Find us</p>
+            <p className="mt-1.5 font-medium text-navy">Gragab Agencies Company Limited</p>
+            <p className="mt-1 text-sm text-ink/65">Old Mombasa Road, Opposite JKIA, Next to AfroDrip Ltd, Nairobi</p>
+            <a href={DIRECTIONS_LINK} target="_blank" rel="noopener noreferrer" className={pillClass("solid", "mt-5 px-5 py-2")}>
+              <Navigation className="h-4 w-4" /> Get directions
+            </a>
+          </div>
         </div>
       </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 5. CALL TO ACTION                                                   */
-/* ------------------------------------------------------------------ */
-function CallToAction() {
-  return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-r from-[#E4EDF8] via-[#F5F7FB] to-[#E4EDF8] py-8 sm:py-10">
-      <div className="pointer-events-none absolute -left-20 -top-20 h-60 w-60 rounded-full bg-[#27B5E8]/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-20 h-60 w-60 rounded-full bg-[#1D6FD0]/10 blur-3xl" />
-
-      <Reveal className="relative flex flex-col items-center justify-center gap-5 px-4 text-center sm:px-6 lg:flex-row lg:gap-10">
-        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:whitespace-nowrap lg:text-3xl">
-          Prefer to talk now? Call us.
-        </h2>
-        <div className="flex flex-col items-center gap-3 sm:flex-row">
-          <a
-            href={PHONE_1.href}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1A5FA0] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#1B2A5C] hover:shadow-[0_0_24px_rgba(26,95,160,0.5)] sm:w-auto"
-          >
-            <Phone className="h-4 w-4" /> {PHONE_1.label}
-          </a>
-          <a
-            href={WHATSAPP_LINK}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#1A5FA0]/50 bg-white/60 px-7 py-3 text-sm font-semibold text-[#1B2A5C] backdrop-blur transition hover:bg-[#1A5FA0] hover:text-white hover:shadow-[0_0_24px_rgba(26,95,160,0.4)] sm:w-auto"
-          >
-            <WhatsAppIcon className="h-4 w-4" /> WhatsApp Us
-          </a>
-        </div>
-      </Reveal>
     </section>
   );
 }
@@ -668,12 +444,10 @@ function CallToAction() {
 /* ------------------------------------------------------------------ */
 export default function Contact() {
   return (
-    <div className="overflow-x-hidden bg-white text-slate-800">
+    <div className="overflow-x-hidden bg-white">
       <Hero />
-      <QuickContact />
       <EnquiryForm />
       <MapSection />
-      <CallToAction />
     </div>
   );
 }
