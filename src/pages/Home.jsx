@@ -23,10 +23,9 @@ import {
 /* DATA                                                                */
 /* ------------------------------------------------------------------ */
 
-// Put these 3 images in  public/hero/  (landscape, at least 1600px wide)
 const heroSlides = [
-  { src: "/hero/Truck.jpeg", alt: "Road construction by Gragab Agencies" },
-  { src: "/hero/Truck.jpeg", alt: "Water and sewerage works by Gragab Agencies" },
+  { src: "/Asphalt2.jpeg", alt: "Road construction by Gragab Agencies" },
+  { src: "/Water4.jpg", alt: "Water and sewerage works by Gragab Agencies" },
   { src: "/hero/kttc1.jpeg", alt: "Building construction by Gragab Agencies" },
 ];
 
@@ -61,7 +60,7 @@ const services = [
     icon: Droplets,
     title: "Water & Sewerage Works",
     text: "Water supply systems, sewerage, storm water drainage, tanks, treatment works and borehole installation.",
-    image: "Truck.jpeg",
+    image: "Water2.jpg",
     to: "/services/water",
   },
   {

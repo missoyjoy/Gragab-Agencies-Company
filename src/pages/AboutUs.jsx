@@ -143,7 +143,7 @@ const ncaCards = [
       "Water and waste water treatment works",
       "Borehole siting, drilling supervision and pump installation",
     ],
-    image: "/Truck.jpeg",
+    image: "/Water4.jpg",
     to: "/services/water",
   },
   {
@@ -162,7 +162,7 @@ const ncaCards = [
       "Reinforced concrete structures: bridges, culverts, retaining walls, reservoirs",
       "Rehabilitation and refurbishment of existing facilities",
     ],
-    image: "/Road2.jpeg",
+    image: "/hero/kttc1.jpeg",
     to: "/services/building",
   },
 ];

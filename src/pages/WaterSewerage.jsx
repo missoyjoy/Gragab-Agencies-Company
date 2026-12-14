@@ -31,7 +31,7 @@ import {
 */
 
 // Hero image (matches standard asset path structure)
-const HERO_IMAGE = "/Truck.jpeg";
+const HERO_IMAGE = "/Water4.jpg";
 
 /* ------------------------------------------------------------------ */
 /* DATA (Extracted directly from Gragab Profile)                       */
@@ -79,21 +79,18 @@ const projects = [
   {
     title: "Construction of Storm Water Drainage Facilities (Kapsuser, Kapsoit, Nyangacho & Majengo)",
     client: "Kericho County",
-    value: "97,700,768",
     awarded: "May 2021",
     ongoing: false,
   },
   {
     title: "Rehabilitation & Upgrading of Sewer Line (NHU / NYS HQ Ruaka)",
     client: "National Youth Service (NYS)",
-    value: "41,308,509",
     awarded: "Feb 2020",
     ongoing: false,
   },
   {
     title: "Internal Upgrading of Sewer Lines & Sanitary Facilities",
     client: "Moi Teaching & Referral Hospital",
-    value: "48,000,000",
     awarded: "Aug 2009",
     ongoing: false,
   },
@@ -354,9 +351,6 @@ function SelectedProjects() {
                   {title}
                 </h3>
                 <div className="mt-5 border-t border-slate-200 pt-4">
-                  <p className="text-xl font-extrabold text-[#1D6FD0]">
-                    KES {value}
-                  </p>
                   <p className="mt-1 text-sm font-semibold text-slate-600">
                     {client}
                   </p>

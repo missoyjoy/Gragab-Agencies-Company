@@ -31,7 +31,7 @@ const COLORS = {
   lightBlue: "#EEF3FA",
 };
 
-const HERO_IMAGE = "/Equipment2.jpeg";
+const HERO_IMAGE = "/Careers4.jpg";
 const MD_IMAGE = "/Equipment2.jpeg";
 
 const HR_EMAIL = "gragab2006@yahoo.co.uk";

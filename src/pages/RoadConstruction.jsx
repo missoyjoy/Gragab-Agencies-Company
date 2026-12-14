@@ -28,7 +28,7 @@ import {
 /* ------------------------------------------------------------------ */
 
 // Placeholder hero image: public/Truck.jpeg
-const HERO_IMAGE = "/Truck.jpeg";
+const HERO_IMAGE = "/Road1.jpeg";
 
 const offerings = [
   { icon: Route, title: "Bitumen Road Construction", text: "New roads and upgrades to bitumen standard, in surface dressing or asphalt concrete." },
@@ -42,12 +42,12 @@ const offerings = [
 ];
 
 const projects = [
-  { title: "Reconstruction of Mamboleo–Miwani–Chemelil–Muhoroni–Kipsitet Road to Bitumen Standard (Lot 2)", client: "KeNHA", value: "1,985,886,753", awarded: "Mar 2021", ongoing: true },
-  { title: "Dualling of Meru Town Roads (B66/A9) Phase 1", client: "KeNHA", value: "1,898,392,608", awarded: "Jun 2022", ongoing: true },
-  { title: "Upgrading to Bitumen Standards: Kapcherop–Makutano–Kapyego–Chesoi Roads, Elgeyo Marakwet County", client: "KeRRA", value: "589,166,030", awarded: "Apr 2022", ongoing: true },
-  { title: "Performance Based Contract: Maintenance of Outering Rd/Kangundo–Kamulu (B63)", client: "KeNHA", value: "583,333,952", awarded: "Mar 2022", ongoing: true },
-  { title: "Performance Based Contract: Maintenance of Mai Mahiu–Duka Moja (B7) Road", client: "KeNHA", value: "982,688,955", awarded: "Feb 2019", ongoing: false },
-  { title: "Upgrading to Bitumen Standards: Othaya Town Roads", client: "KURA", value: "454,137,100", awarded: "Jun 2020", ongoing: false },
+  { title: "Reconstruction of Mamboleo–Miwani–Chemelil–Muhoroni–Kipsitet Road to Bitumen Standard (Lot 2)", client: "KeNHA", awarded: "Mar 2021", ongoing: true },
+  { title: "Dualling of Meru Town Roads (B66/A9) Phase 1", client: "KeNHA", awarded: "Jun 2022", ongoing: true },
+  { title: "Upgrading to Bitumen Standards: Kapcherop–Makutano–Kapyego–Chesoi Roads, Elgeyo Marakwet County", client: "KeRRA", awarded: "Apr 2022", ongoing: true },
+  { title: "Performance Based Contract: Maintenance of Outering Rd/Kangundo–Kamulu (B63)", client: "KeNHA", awarded: "Mar 2022", ongoing: true },
+  { title: "Performance Based Contract: Maintenance of Mai Mahiu–Duka Moja (B7) Road", client: "KeNHA", awarded: "Feb 2019", ongoing: false },
+  { title: "Upgrading to Bitumen Standards: Othaya Town Roads", client: "KURA", awarded: "Jun 2020", ongoing: false },
 ];
 
 const reasons = [
@@ -260,7 +260,6 @@ function SelectedProjects() {
                 </span>
                 <h3 className="mt-4 flex-1 text-base font-bold leading-snug text-[#1B2A5C]">{title}</h3>
                 <div className="mt-5 border-t border-slate-200 pt-4">
-                  <p className="text-xl font-extrabold text-[#1D6FD0]">KES {value}</p>
                   <p className="mt-1 text-sm font-semibold text-slate-600">{client}</p>
                   <p className="text-xs text-slate-500">Awarded {awarded}</p>
                 </div>

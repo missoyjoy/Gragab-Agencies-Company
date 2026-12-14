@@ -28,15 +28,13 @@ import {
 /* DATA (taken from the company profile)                               */
 /* ------------------------------------------------------------------ */
 
-// Placeholder image for every slide and card: public/Truck.jpeg
-// To use real photos later, change the "image" value of each item.
-const DEFAULT_IMAGE = "/Truck.jpeg";
-
-const heroSlides = [
-  { title: "Road Construction & Maintenance", image: DEFAULT_IMAGE },
-  { title: "Water & Sewerage Works", image: DEFAULT_IMAGE },
-  { title: "Building & Civil Structures", image: DEFAULT_IMAGE },
-];
+// One image per service card. Change the file names here only.
+const IMAGES = {
+  roads: "/Road2.jpeg",
+  water: "/Water4.jpg",
+  building: "/hero/kttc1.jpeg",
+  equipment: "/Equipment2.jpeg",
+};
 
 const serviceCards = [
   {
@@ -55,7 +53,7 @@ const serviceCards = [
       "Pavement rehabilitation, overlays and structural repairs",
       "Bridges, culverts and drainage",
     ],
-    image: DEFAULT_IMAGE,
+    image: IMAGES.roads,
     to: "/services/roads",
   },
   {
@@ -74,7 +72,7 @@ const serviceCards = [
       "Water and waste water treatment works",
       "Borehole siting, drilling supervision and pump installation",
     ],
-    image: DEFAULT_IMAGE,
+    image: IMAGES.water,
     to: "/services/water",
   },
   {
@@ -93,7 +91,7 @@ const serviceCards = [
       "Industrial and commercial structures",
       "Rehabilitation and refurbishment of existing facilities",
     ],
-    image: DEFAULT_IMAGE,
+    image: IMAGES.building,
     to: "/services/building",
   },
   {
@@ -114,7 +112,7 @@ const serviceCards = [
       "2 bitumen distributors and 1 chipping spreader",
       "Road marking machine, water bowser and 14 support vehicles",
     ],
-    image: DEFAULT_IMAGE,
+    image: IMAGES.equipment,
     to: "/equipment",
   },
 ];
@@ -126,7 +124,6 @@ const featuredProjects = [
     icon: Construction,
     title: "Reconstruction of Mamboleo–Miwani–Chemelil–Muhoroni–Kipsitet Road to Bitumen Standard (Lot 2)",
     client: "KeNHA",
-    value: "1,985,886,753",
     awarded: "Mar 2021",
     ongoing: true,
   },
@@ -135,7 +132,6 @@ const featuredProjects = [
     icon: Droplets,
     title: "Storm Water Drainage Facilities: Kapsuser, Kapsoit, Nyangacho & Majengo",
     client: "Kericho County",
-    value: "97,700,768",
     awarded: "May 2021",
     ongoing: false,
   },
@@ -144,7 +140,6 @@ const featuredProjects = [
     icon: HardHat,
     title: "Institutional Management Training Centre, Kenya Technical Teachers College",
     client: "KTTC",
-    value: "231,760,100",
     awarded: "Dec 2012",
     ongoing: false,
   },
@@ -153,7 +148,6 @@ const featuredProjects = [
     icon: Construction,
     title: "Dualling of Meru Town Roads (B66/A9) Phase 1",
     client: "KeNHA",
-    value: "1,898,392,608",
     awarded: "Jun 2022",
     ongoing: true,
   },
@@ -162,7 +156,6 @@ const featuredProjects = [
     icon: Droplets,
     title: "Internal Upgrading of Sewer Lines & Sanitary Facilities, Moi Teaching & Referral Hospital",
     client: "Moi T&R Hospital",
-    value: "48,000,000",
     awarded: "Aug 2009",
     ongoing: false,
   },
@@ -171,7 +164,6 @@ const featuredProjects = [
     icon: HardHat,
     title: "Boys Hostel, Kenya Institute of Mass Communication",
     client: "Ministry of Information & Communications",
-    value: "119,945,800",
     awarded: "Jan 2011",
     ongoing: false,
   },
@@ -244,17 +236,16 @@ function useInView(threshold = 0.2) {
   return [ref, inView];
 }
 
-/* Slides / fades its children in when they scroll into view */
-function Reveal({ children, from = "up", delay = 0, duration = 1100, className = "" }) {
+/* Fades its children up when they scroll into view */
+function Reveal({ children, delay = 0, className = "" }) {
   const [ref, inView] = useInView(0.15);
-  const hidden = from === "right" ? "translate-x-28 opacity-0" : "translate-y-8 opacity-0";
 
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: `${delay}ms`, transitionDuration: `${duration}ms` }}
+      style={{ transitionDelay: `${delay}ms`, transitionDuration: "1100ms" }}
       className={`transition-all ease-out motion-reduce:transition-none ${
-        inView ? "translate-x-0 translate-y-0 opacity-100" : hidden
+        inView ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
       } ${className}`}
     >
       {children}
@@ -372,80 +363,35 @@ function ServiceModal({ item, onClose }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 1. HERO: 3 fading slides, each with its service title               */
+/* 1. HERO: words only                                                 */
 /* ------------------------------------------------------------------ */
-function HeroSlides() {
-  const [current, setCurrent] = useState(0);
-
-  useEffect(() => {
-    const id = setInterval(
-      () => setCurrent((c) => (c + 1) % heroSlides.length),
-      6500
-    );
-    return () => clearInterval(id);
-  }, []);
-
+function Hero() {
   return (
-    <section className="relative h-[calc(100vh-7.25rem)] max-h-[820px] min-h-[420px] overflow-hidden bg-[#1B2A5C]">
-      {heroSlides.map((slide, i) => (
-        <div
-          key={slide.title}
-          aria-hidden={i !== current}
-          className={`absolute inset-0 bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0] transition-opacity duration-[1800ms] ease-in-out ${
-            i === current ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <img
-            src={slide.image}
-            alt={slide.title}
-            onError={(e) => (e.currentTarget.style.display = "none")}
-            className="h-full w-full object-cover"
-          />
-          {/* soft shade at the bottom so the title is readable */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0d1636]/80 via-[#0d1636]/20 to-transparent" />
+    <section className="w-full bg-white px-6 py-12 text-center sm:py-16 lg:px-16 xl:px-24">
+      <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#1A5FA0]">
+        Our Services
+      </span>
 
-          <div className="absolute inset-x-0 bottom-0 px-6 pb-12 sm:pb-16 lg:px-16 xl:px-24">
-            <h2 className="max-w-4xl text-3xl font-extrabold leading-tight text-white drop-shadow-lg sm:text-5xl">
-              {slide.title}
-            </h2>
-            <div className="mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
-          </div>
-        </div>
-      ))}
+      <h1 className="mx-auto mt-4 max-w-4xl text-3xl font-extrabold leading-tight text-[#1B2A5C] sm:text-4xl lg:text-5xl">
+        One Contractor. Three Disciplines.{" "}
+        <span className="text-[#1A5FA0]">Our Own Machinery.</span>
+      </h1>
+
+      <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
+        From bitumen roads and bridges to water and sewerage systems and
+        institutional buildings, Gragab delivers it all under one roof. We own
+        our asphalt mixing plants, concrete batching plant, excavators, graders,
+        rollers and a fleet of tippers, so our crews mobilise fast and your
+        project never waits on hired equipment.
+      </p>
+
+      <div className="mx-auto mt-6 h-1 w-16 rounded-full bg-[#27B5E8]" />
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. HERO MESSAGE: full width, compact                                */
-/* ------------------------------------------------------------------ */
-function ServicesMessage() {
-  return (
-    <section className="w-full bg-white py-10 sm:py-14">
-      <Reveal className="w-full px-6 text-center lg:px-16 xl:px-24">
-        <span className="inline-block rounded-full border border-[#1A5FA0]/40 bg-[#1A5FA0]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#1A5FA0]">
-          Our Services
-        </span>
-
-        <h1 className="mt-4 text-3xl font-extrabold leading-tight text-[#1B2A5C] sm:text-4xl lg:text-5xl">
-          One Contractor. Three Disciplines.{" "}
-          <span className="text-[#1A5FA0]">Our Own Machinery.</span>
-        </h1>
-
-        <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg lg:text-xl">
-          From bitumen roads and bridges to water and sewerage systems and
-          institutional buildings, Gragab delivers it all under one roof. We own
-          our asphalt mixing plants, concrete batching plant, excavators, graders,
-          rollers and a fleet of tippers, so our crews mobilise fast and your
-          project never waits on hired equipment.
-        </p>
-      </Reveal>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 3. FOUR SERVICE CARDS: glassy hover, modal on click                 */
+/* 2. FOUR SERVICE CARDS: glassy hover, modal on click                 */
 /* ------------------------------------------------------------------ */
 function ServiceCards() {
   const [active, setActive] = useState(null);
@@ -519,7 +465,7 @@ function ServiceCards() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 4. PROJECTS THAT PROVE IT: real contracts from the profile          */
+/* 3. PROJECTS THAT PROVE IT: real contracts from the profile          */
 /* ------------------------------------------------------------------ */
 function ProjectsThatProveIt() {
   return (
@@ -533,7 +479,7 @@ function ProjectsThatProveIt() {
 
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {featuredProjects.map(
-            ({ category, icon: Icon, title, client, value, awarded, ongoing }, i) => (
+            ({ category, icon: Icon, title, client, awarded, ongoing }, i) => (
               <Reveal key={title} delay={(i % 3) * 150} className="h-full">
                 <div className="group flex h-full flex-col rounded-2xl bg-[#F5F7FB] p-6 ring-1 ring-slate-200 transition-all duration-500 hover:-translate-y-2 hover:bg-white hover:ring-[#27B5E8]/60 hover:shadow-[0_22px_55px_rgba(26,95,160,0.28)]">
                   <div className="flex items-center justify-between gap-3">
@@ -557,8 +503,7 @@ function ProjectsThatProveIt() {
                   </h3>
 
                   <div className="mt-5 border-t border-slate-200 pt-4">
-                    <p className="text-xl font-extrabold text-[#1D6FD0]">KES {value}</p>
-                    <p className="mt-1 text-sm font-semibold text-slate-600">{client}</p>
+                    <p className="text-sm font-semibold text-slate-600">{client}</p>
                     <p className="text-xs text-slate-500">Awarded {awarded}</p>
                   </div>
                 </div>
@@ -581,7 +526,7 @@ function ProjectsThatProveIt() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 5. OUR STRENGTHS: persuasive glass cards                            */
+/* 4. OUR STRENGTHS: persuasive glass cards                            */
 /* ------------------------------------------------------------------ */
 function OurStrengths() {
   return (
@@ -631,7 +576,7 @@ function OurStrengths() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. CALL TO ACTION: full width, one compact line                     */
+/* 5. CALL TO ACTION: full width, one compact line                     */
 /* ------------------------------------------------------------------ */
 function CallToAction() {
   return (
@@ -683,8 +628,7 @@ export default function Services() {
         }
       `}</style>
 
-      <HeroSlides />
-      <ServicesMessage />
+      <Hero />
       <ServiceCards />
       <ProjectsThatProveIt />
       <OurStrengths />

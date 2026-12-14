@@ -29,7 +29,7 @@ import {
 */
 
 // Hero image (matches standard asset path structure)
-const HERO_IMAGE = "/Truck.jpeg";
+const HERO_IMAGE = "/hero/kttc2.jpeg";
 
 /* ------------------------------------------------------------------ */
 /* DATA (Extracted directly from Gragab Profile - Building Works)      */
@@ -67,42 +67,36 @@ const projects = [
   {
     title: "Construction of Institutional Management Training Centre, Kenya Technical Teachers College (KTTC)",
     client: "KTTC",
-    value: "231,760,100",
     awarded: "Dec 2012",
     ongoing: false,
   },
   {
     title: "Erection & Completion of Boys Hostel, Kenya Institute of Mass Communication",
     client: "Ministry of Information & Comms",
-    value: "119,945,800",
     awarded: "Jan 2011",
     ongoing: false,
   },
   {
     title: "Construction of Classrooms & Workshop, NYS Engineering Institute",
     client: "Ministry of Youth Affairs",
-    value: "88,794,355",
     awarded: "May 2011",
     ongoing: false,
   },
   {
     title: "Construction of 112 No. Type E Flats, Karatina Police Station",
     client: "Office of the President",
-    value: "79,726,519",
     awarded: "Apr 2012",
     ongoing: false,
   },
   {
     title: "Construction of Four-Storey Twin Block, 16 No. Type E Flats, GSU Chepchoina",
     client: "Office of the President",
-    value: "72,120,555",
     awarded: "May 2012",
     ongoing: false,
   },
   {
     title: "Construction of Highland Type E District HQ, Starehe",
     client: "Ministry of Public Works",
-    value: "29,983,891",
     awarded: "Feb 2011",
     ongoing: false,
   },
@@ -361,11 +355,8 @@ function SelectedProjects() {
                 </span>
                 <h3 className="mt-4 flex-1 text-base font-bold leading-snug text-[#1B2A5C]">
                   {title}
-                </h3>
+                </h3>.
                 <div className="mt-5 border-t border-slate-200 pt-4">
-                  <p className="text-xl font-extrabold text-[#1D6FD0]">
-                    KES {value}
-                  </p>
                   <p className="mt-1 text-sm font-semibold text-slate-600">
                     {client}
                   </p>

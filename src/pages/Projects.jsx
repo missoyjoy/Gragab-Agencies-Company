@@ -17,8 +17,8 @@ import {
   Faded blue #EEF3FA / #E4EDF8
 */
 
-// Placeholder hero image: public/Truck.jpeg
-const HERO_IMAGE = "/Truck.jpeg";
+// Hero photo, in public/
+const HERO_IMAGE = "/Asphalt2.jpeg";
 
 /* ------------------------------------------------------------------ */
 /* DATA                                                                */
@@ -31,43 +31,40 @@ const CATEGORIES = {
 };
 
 // date is "YYYY-MM" so projects can be sorted.
-// `value` is kept in the data (not displayed) in case you want prices back later.
 const projects = [
   // ROADS (18)
-  { id: 1, cat: "roads", title: "Reconstruction of Mamboleo–Miwani–Chemelil–Muhoroni–Kipsitet Road to Bitumen Standard, Lot 2 (KM 12+600–40+000)", client: "KeNHA", value: 1985886753, date: "2021-03", ongoing: true },
-  { id: 2, cat: "roads", title: "Dualling of Meru Town Roads (B66/A9) Phase 1", client: "KeNHA", value: 1898392608, date: "2022-06", ongoing: true },
-  { id: 3, cat: "roads", title: "Performance Based Contract: Maintenance of Mai Mahiu–Duka Moja (B7) Road", client: "KeNHA", value: 982688955, date: "2019-02", ongoing: false },
-  { id: 4, cat: "roads", title: "Upgrading to Bitumen Standards: Kapcherop–Makutano–Kapyego–Chesoi Roads, Elgeyo Marakwet County", client: "KeRRA", value: 589166030, date: "2022-04", ongoing: true },
-  { id: 5, cat: "roads", title: "Performance Based Contract: Maintenance of Outering Rd/Kangundo–Kamulu (B63)", client: "KeNHA", value: 583333952, date: "2022-03", ongoing: true },
-  { id: 6, cat: "roads", title: "Performance Based Contract: Maintenance of Kamwosor–Eldama Ravine (B77) Road", client: "KeNHA", value: 534914549, date: "2020-03", ongoing: false },
-  { id: 7, cat: "roads", title: "Performance Based Contract: Maintenance of Gilgil–Olkalou (A4) Road", client: "KeNHA", value: 495996118, date: "2020-03", ongoing: false },
-  { id: 8, cat: "roads", title: "Upgrading to Bitumen Standards: Othaya Town Roads", client: "KURA", value: 454137100, date: "2020-06", ongoing: false },
-  { id: 9, cat: "roads", title: "Periodic Maintenance: Othaya–Karima–Kiandu Road", client: "KeRRA", value: 389525158, date: "2018-10", ongoing: false },
-  { id: 10, cat: "roads", title: "Performance Based Contract: Maintenance of A2 Jct Thika–Gatakaini (B20)", client: "KeNHA", value: 366377990, date: "2017-08", ongoing: false },
-  { id: 11, cat: "roads", title: "Upgrading: Mwireri–Mutwe Wathi–Gatiki Jct C514, Nyeri County", client: "KeRRA", value: 216045685, date: "2022-06", ongoing: true },
-  { id: 12, cat: "roads", title: "Performance Based Contract: JCN A104 (Eldoret)–Nyaru–Kamwasor (C54/C53)", client: "KeNHA", value: 206476520, date: "2015-10", ongoing: false },
-  { id: 13, cat: "roads", title: "Construction of Kipchoge Keino Road, Matundu Road and Crater Climb, Nakuru County", client: "Nakuru County", value: 100816759, date: "2022-01", ongoing: false },
-  { id: 14, cat: "roads", title: "Construction to Low Volume Seal: Gakoigo Jct–Maragwa River Road D421", client: "KeRRA", value: 70267510, date: "2013-02", ongoing: false },
-  { id: 15, cat: "roads", title: "Periodic Maintenance: Kaseve–Masii (C97) Road", client: "KeNHA", value: 60237536, date: "2013-03", ongoing: false },
-  { id: 16, cat: "roads", title: "Upgrade: Makutano–Kithimani Road (C100) Lot 7, Machakos", client: "Machakos County", value: 48706285, date: "2014-02", ongoing: false },
-  { id: 17, cat: "roads", title: "Internal Road Repair Works, Kenya Pipeline Company, Nakuru", client: "Kenya Pipeline Company", value: 19899034, date: "2008-10", ongoing: false },
-  { id: 18, cat: "roads", title: "Periodic Maintenance: Bomas–Karen Road (C63)", client: "KeNHA", value: 19485610, date: "2011-05", ongoing: false },
+  { id: 1, cat: "roads", title: "Reconstruction of Mamboleo–Miwani–Chemelil–Muhoroni–Kipsitet Road to Bitumen Standard, Lot 2 (KM 12+600–40+000)", client: "KeNHA", date: "2021-03", ongoing: true },
+  { id: 2, cat: "roads", title: "Dualling of Meru Town Roads (B66/A9) Phase 1", client: "KeNHA", date: "2022-06", ongoing: true },
+  { id: 3, cat: "roads", title: "Performance Based Contract: Maintenance of Mai Mahiu–Duka Moja (B7) Road", client: "KeNHA", date: "2019-02", ongoing: false },
+  { id: 4, cat: "roads", title: "Upgrading to Bitumen Standards: Kapcherop–Makutano–Kapyego–Chesoi Roads, Elgeyo Marakwet County", client: "KeRRA", date: "2022-04", ongoing: true },
+  { id: 5, cat: "roads", title: "Performance Based Contract: Maintenance of Outering Rd/Kangundo–Kamulu (B63)", client: "KeNHA", date: "2022-03", ongoing: true },
+  { id: 6, cat: "roads", title: "Performance Based Contract: Maintenance of Kamwosor–Eldama Ravine (B77) Road", client: "KeNHA", date: "2020-03", ongoing: false },
+  { id: 7, cat: "roads", title: "Performance Based Contract: Maintenance of Gilgil–Olkalou (A4) Road", client: "KeNHA", date: "2020-03", ongoing: false },
+  { id: 8, cat: "roads", title: "Upgrading to Bitumen Standards: Othaya Town Roads", client: "KURA", date: "2020-06", ongoing: false },
+  { id: 9, cat: "roads", title: "Periodic Maintenance: Othaya–Karima–Kiandu Road", client: "KeRRA", date: "2018-10", ongoing: false },
+  { id: 10, cat: "roads", title: "Performance Based Contract: Maintenance of A2 Jct Thika–Gatakaini (B20)", client: "KeNHA", date: "2017-08", ongoing: false },
+  { id: 11, cat: "roads", title: "Upgrading: Mwireri–Mutwe Wathi–Gatiki Jct C514, Nyeri County", client: "KeRRA", date: "2022-06", ongoing: true },
+  { id: 12, cat: "roads", title: "Performance Based Contract: JCN A104 (Eldoret)–Nyaru–Kamwasor (C54/C53)", client: "KeNHA", date: "2015-10", ongoing: false },
+  { id: 13, cat: "roads", title: "Construction of Kipchoge Keino Road, Matundu Road and Crater Climb, Nakuru County", client: "Nakuru County", date: "2022-01", ongoing: false },
+  { id: 14, cat: "roads", title: "Construction to Low Volume Seal: Gakoigo Jct–Maragwa River Road D421", client: "KeRRA", date: "2013-02", ongoing: false },
+  { id: 15, cat: "roads", title: "Periodic Maintenance: Kaseve–Masii (C97) Road", client: "KeNHA", date: "2013-03", ongoing: false },
+  { id: 16, cat: "roads", title: "Upgrade: Makutano–Kithimani Road (C100) Lot 7, Machakos", client: "Machakos County", date: "2014-02", ongoing: false },
+  { id: 17, cat: "roads", title: "Internal Road Repair Works, Kenya Pipeline Company, Nakuru", client: "Kenya Pipeline Company", date: "2008-10", ongoing: false },
+  { id: 18, cat: "roads", title: "Periodic Maintenance: Bomas–Karen Road (C63)", client: "KeNHA", date: "2011-05", ongoing: false },
 
   // WATER & SEWERAGE (3)
-  { id: 19, cat: "water", title: "Construction of Storm Water Drainage Facilities: Kapsuser, Kapsoit, Nyangacho & Majengo", client: "Kericho County", value: 97700768, date: "2021-05", ongoing: false },
-  { id: 20, cat: "water", title: "Internal Upgrading of Sewer Lines & Sanitary Facilities, Moi Teaching & Referral Hospital", client: "Moi Teaching & Referral Hospital", value: 48000000, date: "2009-08", ongoing: false },
-  { id: 21, cat: "water", title: "Rehabilitation & Upgrading of Sewer Line, NHU/NYS HQ Ruaka", client: "National Youth Service", value: 41308509, date: "2020-02", ongoing: false },
+  { id: 19, cat: "water", title: "Construction of Storm Water Drainage Facilities: Kapsuser, Kapsoit, Nyangacho & Majengo", client: "Kericho County", date: "2021-05", ongoing: false },
+  { id: 20, cat: "water", title: "Internal Upgrading of Sewer Lines & Sanitary Facilities, Moi Teaching & Referral Hospital", client: "Moi Teaching & Referral Hospital", date: "2009-08", ongoing: false },
+  { id: 21, cat: "water", title: "Rehabilitation & Upgrading of Sewer Line, NHU/NYS HQ Ruaka", client: "National Youth Service", date: "2020-02", ongoing: false },
 
   // BUILDING (6)
-  { id: 22, cat: "building", title: "Construction of Institutional Management Training Centre, Kenya Technical Teachers College", client: "KTTC", value: 231760100, date: "2012-12", ongoing: false },
-  { id: 23, cat: "building", title: "Erection & Completion of Boys Hostel, Kenya Institute of Mass Communication", client: "Ministry of Information & Communications", value: 119945800, date: "2011-01", ongoing: false },
-  { id: 24, cat: "building", title: "Construction of Classrooms & Workshop, NYS Engineering Institute", client: "Ministry of Youth Affairs", value: 88794355, date: "2011-05", ongoing: false },
-  { id: 25, cat: "building", title: "Construction of 112 Type E Flats, Karatina Police Station", client: "Office of the President", value: 79726519, date: "2012-04", ongoing: false },
-  { id: 26, cat: "building", title: "Construction of Four-Storey Twin Block, 16 Type E Flats, GSU Chepchoina", client: "Office of the President", value: 72120555, date: "2012-05", ongoing: false },
-  { id: 27, cat: "building", title: "Construction of Highland Type E District HQ, Starehe", client: "Ministry of Public Works", value: 29983891, date: "2011-02", ongoing: false },
+  { id: 22, cat: "building", title: "Construction of Institutional Management Training Centre, Kenya Technical Teachers College", client: "KTTC", date: "2012-12", ongoing: false },
+  { id: 23, cat: "building", title: "Erection & Completion of Boys Hostel, Kenya Institute of Mass Communication", client: "Ministry of Information & Communications", date: "2011-01", ongoing: false },
+  { id: 24, cat: "building", title: "Construction of Classrooms & Workshop, NYS Engineering Institute", client: "Ministry of Youth Affairs", date: "2011-05", ongoing: false },
+  { id: 25, cat: "building", title: "Construction of 112 Type E Flats, Karatina Police Station", client: "Office of the President", date: "2012-04", ongoing: false },
+  { id: 26, cat: "building", title: "Construction of Four-Storey Twin Block, 16 Type E Flats, GSU Chepchoina", client: "Office of the President", date: "2012-05", ongoing: false },
+  { id: 27, cat: "building", title: "Construction of Highland Type E District HQ, Starehe", client: "Ministry of Public Works", date: "2011-02", ongoing: false },
 ];
-
-const ongoingCount = projects.filter((p) => p.ongoing).length;
 
 // Cumulative value of works executed (KES millions), from the financial track record
 const growth = [
@@ -172,37 +169,6 @@ function SectionHeading({ eyebrow, title, intro }) {
   );
 }
 
-/* Counts from 0 up to `end` once `start` becomes true */
-function Counter({ end, prefix = "", suffix = "", start, duration = 2400 }) {
-  const [value, setValue] = useState(0);
-
-  useEffect(() => {
-    if (!start) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setValue(end);
-      return;
-    }
-    let raf;
-    const t0 = performance.now();
-    const tick = (now) => {
-      const p = Math.min((now - t0) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setValue(Math.round(end * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [start, end, duration]);
-
-  return (
-    <>
-      {prefix}
-      {value}
-      <span className="text-[#1A5FA0]">{suffix}</span>
-    </>
-  );
-}
-
 const pillBase = "rounded-full px-4 py-2 text-sm font-semibold transition-all duration-300";
 const pillOn = "bg-[#1A5FA0] text-white shadow-[0_0_18px_rgba(26,95,160,0.45)]";
 const pillOff = "bg-white text-[#1B2A5C] ring-1 ring-slate-300 hover:bg-[#E4EDF8]";
@@ -213,87 +179,27 @@ const statusPill = (ongoing) =>
   }`;
 
 /* ------------------------------------------------------------------ */
-/* 1. HERO                                                             */
+/* 1. HERO: words over one photo                                       */
 /* ------------------------------------------------------------------ */
 function Hero() {
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => setLoaded(true), []);
-
   return (
-    <section className="relative h-[60vh] max-h-[640px] min-h-[380px] overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
-      <img
-        src={HERO_IMAGE}
-        alt="Gragab Agencies plant and equipment"
-        onError={(e) => (e.currentTarget.style.display = "none")}
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0d1636]/85 via-[#0d1636]/35 to-[#0d1636]/20" />
+    <section className="w-full bg-white px-6 py-12 text-center sm:py-16 lg:px-16 xl:px-24">
+      <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#1A5FA0]">
+        Our Projects
+      </span>
 
-      <div className="relative z-10 flex h-full flex-col justify-between px-6 py-8 lg:px-16 xl:px-24">
-        <nav aria-label="Breadcrumb" className="text-sm text-white/75">
-          <Link to="/" className="hover:text-white">Home</Link>
-          <span className="mx-2">/</span>
-          <span className="text-white">Projects</span>
-        </nav>
+      <h1 className="mx-auto mt-4 max-w-4xl text-3xl font-extrabold leading-tight text-[#1B2A5C] sm:text-4xl lg:text-5xl">
+        Work That Speaks for Itself
+      </h1>
 
-        <div
-          className={`pb-4 transition-all duration-1000 ${
-            loaded ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-          }`}
-        >
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#27B5E8]/70 bg-[#27B5E8]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#27B5E8] backdrop-blur">
-            Our Portfolio
-          </span>
-          <h1 className="mt-4 max-w-4xl text-3xl font-extrabold leading-tight text-white drop-shadow-lg sm:text-5xl">
-            Our Projects
-          </h1>
-          <p className="mt-3 max-w-2xl text-base text-white/85 sm:text-lg">
-            Over KES 10 billion in road, water and building works delivered for
-            Kenya’s national authorities, counties and ministries.
-          </p>
-          <div className="mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
-        </div>
-      </div>
-    </section>
-  );
-}
+      <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
+        From highway dualling and performance-based road maintenance to sewer
+        lines, hostels and police housing, our projects serve communities across
+        Kenya. Explore the contracts we have completed and those we are
+        delivering today for national authorities, counties and ministries.
+      </p>
 
-/* ------------------------------------------------------------------ */
-/* 2. PORTFOLIO AT A GLANCE                                            */
-/* ------------------------------------------------------------------ */
-function AtAGlance() {
-  const [ref, inView] = useInView(0.3);
-
-  const items = [
-    { end: projects.length, label: "Contracts Listed" },
-    { end: 10, prefix: "KES ", suffix: "B+", label: "Works Delivered" },
-    { end: ongoingCount, label: "Ongoing Projects" },
-    { end: 3, label: "National Road Authorities" },
-  ];
-
-  return (
-    <section className="w-full bg-[#E8EAEE] py-10 sm:py-14">
-      <div
-        ref={ref}
-        className="grid w-full grid-cols-2 gap-y-10 px-6 lg:grid-cols-4 lg:px-16 xl:px-24"
-      >
-        {items.map(({ end, prefix, suffix, label }, i) => (
-          <div
-            key={label}
-            className={`border-[#1B2A5C]/15 px-4 text-center sm:px-8 ${
-              i % 2 === 1 ? "border-l" : ""
-            } ${i % 4 === 0 ? "lg:border-l-0" : "lg:border-l"}`}
-          >
-            <div className="text-4xl font-extrabold tabular-nums text-[#1B2A5C] sm:text-5xl xl:text-6xl">
-              <Counter end={end} prefix={prefix} suffix={suffix} start={inView} />
-            </div>
-            <div className="mx-auto mt-3 h-0.5 w-8 rounded-full bg-[#27B5E8]" />
-            <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-500 sm:text-sm">
-              {label}
-            </p>
-          </div>
-        ))}
-      </div>
+      <div className="mx-auto mt-6 h-1 w-16 rounded-full bg-[#27B5E8]" />
     </section>
   );
 }
@@ -395,7 +301,7 @@ function ProjectModal({ project, onClose }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. THE PROJECT BROWSER: filters, sort, glass cards                  */
+/* 2. THE PROJECT BROWSER: filters, sort, glass cards                  */
 /* ------------------------------------------------------------------ */
 const sortOptions = [
   { id: "date-desc", label: "Newest first" },
@@ -580,7 +486,7 @@ function ProjectBrowser() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 4. GROWTH OVER TIME                                                 */
+/* 3. GROWTH OVER TIME                                                 */
 /* ------------------------------------------------------------------ */
 function GrowthOverTime() {
   const [ref, inView] = useInView(0.3);
@@ -667,7 +573,7 @@ function GrowthOverTime() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 5. DELIVERED FOR                                                    */
+/* 4. DELIVERED FOR                                                    */
 /* ------------------------------------------------------------------ */
 function ClientLogo({ short, initials, logo }) {
   const [failed, setFailed] = useState(false);
@@ -722,7 +628,7 @@ function DeliveredFor() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. CALL TO ACTION                                                   */
+/* 5. CALL TO ACTION                                                   */
 /* ------------------------------------------------------------------ */
 function CallToAction() {
   return (
@@ -774,7 +680,6 @@ export default function Projects() {
       `}</style>
 
       <Hero />
-      <AtAGlance />
       <ProjectBrowser />
       <GrowthOverTime />
       <DeliveredFor />
