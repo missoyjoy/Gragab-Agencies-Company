@@ -24,8 +24,8 @@ import {
 /* ------------------------------------------------------------------ */
 
 const heroSlides = [
-  { src: "/Asphalt2.jpeg", alt: "Road construction by Gragab Agencies" },
-  { src: "/Water4.jpg", alt: "Water and sewerage works by Gragab Agencies" },
+  { src: "/Asphalt3.jpeg", alt: "Road construction by Gragab Agencies" },
+  { src: "/Water7.jpeg", alt: "Water and sewerage works by Gragab Agencies" },
   { src: "/hero/kttc1.jpeg", alt: "Building construction by Gragab Agencies" },
 ];
 
