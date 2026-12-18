@@ -26,7 +26,7 @@ import Reveal from "../components/Reveal";
 // To receive form messages straight in the inbox, create a free form at
 // formspree.io, paste its URL here, e.g. "https://formspree.io/f/xxxxxxxx".
 // While this is empty, the form opens the visitor's email app instead.
-const FORM_ENDPOINT = "";
+const FORM_ENDPOINT = "https://gragabagencies.co.ke/contact.php";
 
 const EMAIL = "gragab2006@yahoo.co.uk";
 const PHONE_1 = { label: "+254 722 742 911 (Gabriel)", href: "tel:+254722742911" };

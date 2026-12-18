@@ -7,7 +7,7 @@
 // The live website address, no slash at the end, e.g. "https://www.example.co.ke".
 // While this is empty, the build leaves out sitemap.xml, canonical links and share
 // images, because they all need the full address.
-export const SITE_URL = "";
+export const SITE_URL = "https://gragabagencies.co.ke";
 
 export const BUSINESS = {
   name: "Gragab Agencies Company Limited",
