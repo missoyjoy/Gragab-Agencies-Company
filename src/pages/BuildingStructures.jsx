@@ -1,4 +1,3 @@
-import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   HardHat,
@@ -14,6 +13,9 @@ import {
   ShieldCheck,
   Building2,
 } from "lucide-react";
+import Photo from "../components/Photo";
+import Faq from "../components/Faq";
+import Reveal from "../components/Reveal";
 
 /*
   ------------------------------------------------------------------
@@ -29,7 +31,7 @@ import {
 */
 
 // Hero image (matches standard asset path structure)
-const HERO_IMAGE = "/hero/kttc2.jpeg";
+const HERO_IMAGE = "/hero/kttc2.webp";
 
 /* ------------------------------------------------------------------ */
 /* DATA (Extracted directly from Gragab Profile - Building Works)      */
@@ -39,27 +41,27 @@ const offerings = [
   {
     icon: School,
     title: "Institutional Buildings",
-    text: "Construction and equipping of modern hospitals, schools, educational training centers, and administrative blocks[cite: 3].",
+    text: "Construction and equipping of modern hospitals, schools, educational training centers, and administrative blocks.",
   },
   {
     icon: Home,
     title: "Residential Housing & Estates",
-    text: "Erection of staff housing, police stations/flats, residential blocks, and institutional student hostels[cite: 3].",
+    text: "Erection of staff housing, police stations/flats, residential blocks, and institutional student hostels.",
   },
   {
     icon: Factory,
     title: "Industrial & Commercial Structures",
-    text: "Heavy-duty industrial facilities, commercial warehouses, and corporate structures built to exact specifications[cite: 3].",
+    text: "Heavy-duty industrial facilities, commercial warehouses, and corporate structures built to exact specifications.",
   },
   {
     icon: Layers,
     title: "Reinforced Concrete Structures",
-    text: "Specialized civil engineering works including bridges, culverts, heavy-duty retaining walls, and ground water reservoirs[cite: 3].",
+    text: "Specialized civil engineering works including bridges, culverts, heavy-duty retaining walls, and ground water reservoirs.",
   },
   {
     icon: Wrench,
     title: "Refurbishment & Rehabilitation",
-    text: "Comprehensive structural upgrades, remodeling, and historical or modern asset refurbishment of existing facilities[cite: 3].",
+    text: "Comprehensive structural upgrades, remodeling, and historical or modern asset refurbishment of existing facilities.",
   },
 ];
 
@@ -106,83 +108,28 @@ const reasons = [
   {
     icon: Award,
     title: "NCA 2 Building Works",
-    text: "Registered under NCA 2 for Building Works (Reg No. 3026/B/1014), certifying capacity for major institutional and civil architectural structures[cite: 2, 7].",
+    text: "Registered under NCA 2 for Building Works (Reg No. 3026/B/1014), certifying capacity for major institutional and civil architectural structures.",
   },
   {
     icon: Factory,
     title: "In-House Concrete Batching Plant",
-    text: "Equipped with an on-site concrete batching plant ensuring structural integrity, strict quality control, and zero supply dependency[cite: 3].",
+    text: "Equipped with an on-site concrete batching plant ensuring structural integrity, strict quality control, and zero supply dependency.",
   },
   {
     icon: Truck,
     title: "Heavy Haulage & Equipment Fleet",
-    text: "Supported by a massive fleet of 18-tonne tippers, excavators, and heavy logistics plant for seamless material delivery[cite: 3, 4].",
+    text: "Supported by a massive fleet of 18-tonne tippers, excavators, and heavy logistics plant for seamless material delivery.",
   },
   {
     icon: ShieldCheck,
     title: "Trusted Public Sector Partner",
-    text: "Proven record delivering specialized government infrastructure, police housing units, training institutions, and public works[cite: 6].",
+    text: "Proven record delivering specialized government infrastructure, police housing units, training institutions, and public works.",
   },
 ];
 
 /* ------------------------------------------------------------------ */
 /* HELPERS & ANIMATIONS                                                */
 /* ------------------------------------------------------------------ */
-
-function useInView(threshold = 0.15) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
-function Reveal({
-  children,
-  from = "up",
-  far = false,
-  delay = 0,
-  duration = 1000,
-  className = "",
-}) {
-  const [ref, inView] = useInView(0.15);
-  const hidden =
-    from === "right"
-      ? far
-        ? "translate-x-72 opacity-0"
-        : "translate-x-28 opacity-0"
-      : "translate-y-8 opacity-0";
-
-  return (
-    <div
-      ref={ref}
-      style={{
-        transitionDelay: `${delay}ms`,
-        transitionDuration: `${duration}ms`,
-      }}
-      className={`transition-all ease-out motion-reduce:transition-none ${
-        inView ? "translate-x-0 translate-y-0 opacity-100" : hidden
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
 
 function SectionHeading({ eyebrow, title, intro }) {
   return (
@@ -207,15 +154,12 @@ function SectionHeading({ eyebrow, title, intro }) {
 /* 1. HERO SECTION                                                     */
 /* ------------------------------------------------------------------ */
 function Hero() {
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => setLoaded(true), []);
-
   return (
     <section className="relative h-[60vh] max-h-[640px] min-h-[380px] overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
-      <img
+      <Photo
         src={HERO_IMAGE}
+        fetchPriority="high"
         alt="Building & Civil Structures by Gragab Agencies"
-        onError={(e) => (e.currentTarget.style.display = "none")}
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0d1636]/90 via-[#0d1636]/45 to-[#0d1636]/25" />
@@ -236,9 +180,7 @@ function Hero() {
 
         {/* Hero Title & Badge */}
         <div
-          className={`pb-4 transition-all duration-1000 ${
-            loaded ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-          }`}
+          className="hero-in pb-4"
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-[#27B5E8]/70 bg-[#27B5E8]/15 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#27B5E8] backdrop-blur-md shadow-sm">
             <HardHat className="h-4 w-4 text-[#27B5E8]" /> NCA 2 Building Works Contractor
@@ -267,7 +209,7 @@ function Overview() {
           Constructing Excellence Across Institutional and Residential Assets
         </h2>
         <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-          Gragab Agencies constructs and rehabilitates a broad spectrum of heavy building types for government ministries, public institutions, and corporate clients[cite: 3]. Backed by an in-house concrete batching plant and structural expertise, we deliver enduring architecture built to precise regulatory and engineering standards[cite: 3].
+          Gragab Agencies constructs and rehabilitates a broad spectrum of heavy building types for government ministries, public institutions, and corporate clients. Backed by an in-house concrete batching plant and structural expertise, we deliver enduring architecture built to precise regulatory and engineering standards.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {[
@@ -439,7 +381,7 @@ function CallToAction() {
       <div className="pointer-events-none absolute -bottom-24 -right-20 h-60 w-60 rounded-full bg-[#1D6FD0]/10 blur-3xl" />
 
       <Reveal className="relative flex flex-col items-center justify-center gap-5 px-4 text-center sm:px-6 lg:flex-row lg:gap-10">
-        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:whitespace-nowrap lg:text-3xl">
+        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:text-3xl">
           Planning an institutional or building construction project? Let’s talk.
         </h2>
         <div className="flex flex-col items-center gap-3 sm:flex-row">
@@ -472,6 +414,7 @@ export default function BuildingStructures() {
       <WhatWeOffer />
       <SelectedProjects />
       <WhyChooseUs />
+      <Faq page="/services/building" />
       <CallToAction />
     </div>
   );

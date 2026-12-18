@@ -9,6 +9,8 @@ import {
   Search,
   X,
 } from "lucide-react";
+import Reveal from "../components/Reveal";
+import { useInView } from "../hooks/useInView";
 
 /*
   COLORS (from the company profile + logo)
@@ -18,7 +20,7 @@ import {
 */
 
 // Hero photo, in public/
-const HERO_IMAGE = "/Asphalt2.jpeg";
+const HERO_IMAGE = "/Asphalt2.webp";
 
 /* ------------------------------------------------------------------ */
 /* DATA                                                                */
@@ -88,7 +90,7 @@ const clients = [
   { short: "KeRRA", initials: "KeRRA", full: "Kenya Rural Roads Authority", logo: "/clients/kerra.png" },
   { short: "Nakuru County", initials: "NC", full: "County Government", logo: "/clients/nakuru-county.jpg" },
   { short: "Machakos County", initials: "MC", full: "County Government", logo: "/clients/machakos-county.jpg" },
-  { short: "Kericho County", initials: "KC", full: "County Government", logo: "/clients/kericho-county.png" },
+  { short: "Kericho County", initials: "KC", full: "County Government", logo: "/clients/kericho-county.webp" },
   { short: "KPC", initials: "KPC", full: "Kenya Pipeline Company", logo: "/clients/kpc.png" },
   { short: "NYS", initials: "NYS", full: "National Youth Service", logo: "/clients/nys.jpeg" },
   { short: "Moi T&R Hospital", initials: "MTRH", full: "Moi Teaching & Referral Hospital", logo: "/clients/mtrhlogo.jpeg" },
@@ -114,47 +116,6 @@ const fmtM = (n) =>
 /* ------------------------------------------------------------------ */
 /* HELPERS                                                             */
 /* ------------------------------------------------------------------ */
-
-function useInView(threshold = 0.2) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
-/* Slides / fades its children in when they scroll into view */
-function Reveal({ children, from = "up", delay = 0, duration = 1100, className = "" }) {
-  const [ref, inView] = useInView(0.15);
-  const hidden = from === "right" ? "translate-x-28 opacity-0" : "translate-y-8 opacity-0";
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms`, transitionDuration: `${duration}ms` }}
-      className={`transition-all ease-out motion-reduce:transition-none ${
-        inView ? "translate-x-0 translate-y-0 opacity-100" : hidden
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
 
 function SectionHeading({ eyebrow, title, intro }) {
   return (
@@ -399,7 +360,7 @@ function ProjectBrowser() {
                   id="sort"
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
-                  className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#1B2A5C] outline-none transition focus:border-[#1A5FA0] focus:ring-2 focus:ring-[#27B5E8]/40"
+                  className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-base font-semibold text-[#1B2A5C] outline-none sm:text-sm transition focus:border-[#1A5FA0] focus:ring-2 focus:ring-[#27B5E8]/40"
                 >
                   {sortOptions.map(({ id, label }) => (
                     <option key={id} value={id}>{label}</option>
@@ -508,10 +469,10 @@ function GrowthOverTime() {
           {/* BAR CHART */}
           <Reveal>
             <div className="h-full rounded-3xl bg-white/70 p-6 shadow-md ring-1 ring-white backdrop-blur-xl sm:p-8">
-              <div className="flex h-72 items-end gap-3 border-b-2 border-[#1B2A5C]/30 sm:gap-6">
+              <div className="flex h-72 items-end gap-1.5 border-b-2 border-[#1B2A5C]/30 sm:gap-6">
                 {growth.map((g, i) => (
-                  <div key={g.label} className="flex h-full flex-1 flex-col items-center justify-end">
-                    <span className="mb-2 text-[11px] font-bold text-[#1B2A5C] sm:text-sm">
+                  <div key={g.label} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
+                    <span className="mb-2 text-[10px] font-bold text-[#1B2A5C] sm:text-sm">
                       {fmtM(g.value)}
                     </span>
                     <div
@@ -524,9 +485,9 @@ function GrowthOverTime() {
                   </div>
                 ))}
               </div>
-              <div className="mt-3 flex gap-3 sm:gap-6">
+              <div className="mt-3 flex gap-1.5 sm:gap-6">
                 {growth.map((g) => (
-                  <span key={g.label} className="flex-1 text-center text-[11px] font-semibold text-slate-500 sm:text-sm">
+                  <span key={g.label} className="min-w-0 flex-1 text-center text-[10px] font-semibold text-slate-500 sm:text-sm">
                     {g.label}
                   </span>
                 ))}
@@ -637,7 +598,7 @@ function CallToAction() {
       <div className="pointer-events-none absolute -bottom-24 -right-20 h-60 w-60 rounded-full bg-[#1D6FD0]/10 blur-3xl" />
 
       <Reveal className="relative flex flex-col items-center justify-center gap-5 px-4 text-center sm:px-6 lg:flex-row lg:gap-10">
-        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:whitespace-nowrap lg:text-3xl">
+        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:text-3xl">
           Have a project in mind? Let’s talk.
         </h2>
         <div className="flex flex-col items-center gap-3 sm:flex-row">

@@ -23,7 +23,7 @@ import {
   Dropdown / drawer : soft off-white #F5F7FB
 */
 
-const WHATSAPP_NUMBER = "254717592811";
+const WHATSAPP_NUMBER = "254722742911";
 const WHATSAPP_MESSAGE = "Hello Gragab Agencies, I would like to make an enquiry.";
 const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
   WHATSAPP_MESSAGE
@@ -167,8 +167,10 @@ export default function Navbar() {
               hover:shadow-[0_10px_28px_rgba(26,95,160,0.35),0_0_22px_rgba(39,181,232,0.45),inset_0_1px_0_rgba(255,255,255,1)]"
           >
             <img
-              src="/GragabSharplogo.png"
+              src="/gragab-logo-nav.webp"
               alt="Gragab Agencies Company Limited"
+              width="250"
+              height="195"
               className="relative z-10 block h-14 w-auto object-contain transition-all duration-300 group-hover:drop-shadow-[0_0_8px_rgba(39,181,232,0.55)] lg:h-16"
             />
             {/* glass shine that sweeps across on hover */}

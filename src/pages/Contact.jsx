@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   Phone,
@@ -10,6 +10,8 @@ import {
   AlertCircle,
   Navigation,
 } from "lucide-react";
+import Photo from "../components/Photo";
+import Reveal from "../components/Reveal";
 
 /*
   COLORS (from the company profile + logo)
@@ -27,9 +29,9 @@ import {
 const FORM_ENDPOINT = "";
 
 const EMAIL = "gragab2006@yahoo.co.uk";
-const PHONE_1 = { label: "+254 717 592 811", href: "tel:+254717592811" };
-const PHONE_2 = { label: "+254 728 999 082", href: "tel:+254728999082" };
-const WHATSAPP_NUMBER = "254717592811";
+const PHONE_1 = { label: "+254 722 742 911 (Gabriel)", href: "tel:+254722742911" };
+const PHONE_2 = { label: "+254 714 444 205 (Veronica)", href: "tel:+254714444205" };
+const WHATSAPP_NUMBER = "254722742911";
 const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
   "Hello Gragab Agencies, I would like to make an enquiry."
 )}`;
@@ -39,7 +41,7 @@ const MAP_EMBED = `https://www.google.com/maps?q=${encodeURIComponent(ADDRESS_QU
 const DIRECTIONS_LINK = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(ADDRESS_QUERY)}`;
 
 // Placeholder hero image: public/Truck.jpeg
-const HERO_IMAGE = "/Truck.jpeg";
+const HERO_IMAGE = "/Truck.webp";
 
 /* ------------------------------------------------------------------ */
 /* DATA (from the company profile)                                     */
@@ -101,47 +103,6 @@ const serviceOptions = [
 /* HELPERS                                                             */
 /* ------------------------------------------------------------------ */
 
-function useInView(threshold = 0.2) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
-/* Slides / fades its children in when they scroll into view */
-function Reveal({ children, from = "up", delay = 0, duration = 1100, className = "" }) {
-  const [ref, inView] = useInView(0.15);
-  const hidden = from === "right" ? "translate-x-28 opacity-0" : "translate-y-8 opacity-0";
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms`, transitionDuration: `${duration}ms` }}
-      className={`transition-all ease-out motion-reduce:transition-none ${
-        inView ? "translate-x-0 translate-y-0 opacity-100" : hidden
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
 function SectionHeading({ eyebrow, title, intro }) {
   return (
     <Reveal className="text-center">
@@ -156,21 +117,18 @@ function SectionHeading({ eyebrow, title, intro }) {
 }
 
 const fieldClass =
-  "w-full rounded-lg border border-slate-300 bg-white/80 px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#1A5FA0] focus:ring-2 focus:ring-[#27B5E8]/40";
+  "w-full rounded-lg border border-slate-300 bg-white/80 px-4 py-3 text-base text-slate-800 sm:text-sm outline-none transition placeholder:text-slate-400 focus:border-[#1A5FA0] focus:ring-2 focus:ring-[#27B5E8]/40";
 
 /* ------------------------------------------------------------------ */
 /* 1. HERO                                                             */
 /* ------------------------------------------------------------------ */
 function Hero() {
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => setLoaded(true), []);
-
   return (
     <section className="relative h-[60vh] max-h-[640px] min-h-[380px] overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
-      <img
+      <Photo
         src={HERO_IMAGE}
+        fetchPriority="high"
         alt="Gragab Agencies plant and equipment"
-        onError={(e) => (e.currentTarget.style.display = "none")}
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0d1636]/85 via-[#0d1636]/35 to-[#0d1636]/20" />
@@ -183,9 +141,7 @@ function Hero() {
         </nav>
 
         <div
-          className={`pb-4 transition-all duration-1000 ${
-            loaded ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-          }`}
+          className="hero-in pb-4"
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-[#27B5E8]/70 bg-[#27B5E8]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#27B5E8] backdrop-blur">
             We’d love to hear from you
@@ -285,13 +241,11 @@ const emptyForm = {
 function EnquiryForm() {
   const [searchParams] = useSearchParams();
   const urlType = searchParams.get("type");
-  const [type, setType] = useState(
-    typeOptions.some((t) => t.id === urlType) ? urlType : "general"
-  );
+  const [type, setType] = useState("general");
   const [form, setForm] = useState(emptyForm);
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | mailto | error
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | mailto | whatsapp | error
 
-  // keep the selector in sync if the link is /contact?type=appointment
+  // apply the link's choice, e.g. /contact?type=appointment
   useEffect(() => {
     if (typeOptions.some((t) => t.id === urlType)) setType(urlType);
   }, [urlType]);
@@ -319,6 +273,17 @@ function EnquiryForm() {
       "",
       form.message,
     ];
+
+    // "Send via WhatsApp" button: open a chat with the message already typed
+    if (e.nativeEvent.submitter?.value === "whatsapp") {
+      window.open(
+        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`,
+        "_blank",
+        "noopener"
+      );
+      setStatus("whatsapp");
+      return;
+    }
 
     // No form service set up yet: open the visitor's email app
     if (!FORM_ENDPOINT) {
@@ -354,7 +319,7 @@ function EnquiryForm() {
     }
   };
 
-  const done = status === "sent" || status === "mailto";
+  const done = ["sent", "mailto", "whatsapp"].includes(status);
 
   return (
     <section
@@ -383,6 +348,8 @@ function EnquiryForm() {
                   <p className="mt-3 max-w-md text-slate-600">
                     {status === "sent"
                       ? "Thank you for contacting Gragab Agencies. Our team will get back to you promptly."
+                      : status === "whatsapp"
+                      ? `WhatsApp should have opened with your message typed in. Press send there to finish. If nothing opened, message us on ${PHONE_1.label}.`
                       : `Your email app should have opened with your message ready to send. If nothing opened, please write to us at ${EMAIL}.`}
                   </p>
                   <button
@@ -525,6 +492,16 @@ function EnquiryForm() {
                       </>
                     )}
                   </button>
+
+                  <button
+                    type="submit"
+                    value="whatsapp"
+                    disabled={status === "sending"}
+                    className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#1A5FA0]/50 bg-white px-7 py-3.5 text-sm font-semibold text-[#1B2A5C] transition hover:bg-[#E4EDF8] disabled:cursor-not-allowed disabled:opacity-70 sm:ml-3 sm:w-auto"
+                  >
+                    <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
+                    Send via WhatsApp
+                  </button>
                 </form>
               )}
             </div>
@@ -639,7 +616,7 @@ function CallToAction() {
       <div className="pointer-events-none absolute -bottom-24 -right-20 h-60 w-60 rounded-full bg-[#1D6FD0]/10 blur-3xl" />
 
       <Reveal className="relative flex flex-col items-center justify-center gap-5 px-4 text-center sm:px-6 lg:flex-row lg:gap-10">
-        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:whitespace-nowrap lg:text-3xl">
+        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:text-3xl">
           Prefer to talk now? Call us.
         </h2>
         <div className="flex flex-col items-center gap-3 sm:flex-row">

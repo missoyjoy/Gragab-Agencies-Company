@@ -17,16 +17,16 @@ import {
 const EMAIL = "gragab2006@yahoo.co.uk";
 
 const PHONE_1 = {
-  label: "+254 717 592 811",
-  href: "tel:+254717592811",
+  label: "+254 722 742 911 (Gabriel)",
+  href: "tel:+254722742911",
 };
 
 const PHONE_2 = {
-  label: "+254 728 999 082",
-  href: "tel:+254728999082",
+  label: "+254 714 444 205 (Veronica)",
+  href: "tel:+254714444205",
 };
 
-const WHATSAPP_LINK = `https://wa.me/254717592811?text=${encodeURIComponent(
+const WHATSAPP_LINK = `https://wa.me/254722742911?text=${encodeURIComponent(
   "Hello Gragab Agencies, I would like to make an enquiry."
 )}`;
 
@@ -501,7 +501,7 @@ export default function Footer() {
       <div className="w-full bg-[#0a1230] px-6 py-5 text-center">
 
         <p className="text-xs text-white/70 sm:text-sm">
-          © {year} Gragab Agencies Company Limited. All rights reserved.
+          © <span suppressHydrationWarning>{year}</span> Gragab Agencies Company Limited. All rights reserved.
         </p>
 
       </div>

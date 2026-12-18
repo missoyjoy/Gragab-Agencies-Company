@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Construction,
@@ -16,6 +15,9 @@ import {
   Truck,
   ShieldCheck,
 } from "lucide-react";
+import Photo from "../components/Photo";
+import Faq from "../components/Faq";
+import Reveal from "../components/Reveal";
 
 /*
   COLORS (from the company profile + logo)
@@ -28,7 +30,7 @@ import {
 /* ------------------------------------------------------------------ */
 
 // Placeholder hero image: public/Truck.jpeg
-const HERO_IMAGE = "/Road1.jpeg";
+const HERO_IMAGE = "/Road1.webp";
 
 const offerings = [
   { icon: Route, title: "Bitumen Road Construction", text: "New roads and upgrades to bitumen standard, in surface dressing or asphalt concrete." },
@@ -61,52 +63,6 @@ const reasons = [
 /* HELPERS                                                             */
 /* ------------------------------------------------------------------ */
 
-function useInView(threshold = 0.2) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
-/* Slides / fades its children in when they scroll into view */
-function Reveal({ children, from = "up", far = false, delay = 0, duration = 1100, className = "" }) {
-  const [ref, inView] = useInView(0.15);
-  const hidden =
-    from === "right"
-      ? far
-        ? "translate-x-72 opacity-0"
-        : "translate-x-28 opacity-0"
-      : "translate-y-8 opacity-0";
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms`, transitionDuration: `${duration}ms` }}
-      className={`transition-all ease-out motion-reduce:transition-none ${
-        inView ? "translate-x-0 translate-y-0 opacity-100" : hidden
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
 function SectionHeading({ eyebrow, title, intro }) {
   return (
     <Reveal className="text-center">
@@ -124,15 +80,12 @@ function SectionHeading({ eyebrow, title, intro }) {
 /* 1. HERO                                                             */
 /* ------------------------------------------------------------------ */
 function Hero() {
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => setLoaded(true), []);
-
   return (
     <section className="relative h-[60vh] max-h-[640px] min-h-[380px] overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
-      <img
+      <Photo
         src={HERO_IMAGE}
+        fetchPriority="high"
         alt="Road construction by Gragab Agencies"
-        onError={(e) => (e.currentTarget.style.display = "none")}
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0d1636]/85 via-[#0d1636]/35 to-[#0d1636]/20" />
@@ -147,9 +100,7 @@ function Hero() {
         </nav>
 
         <div
-          className={`pb-4 transition-all duration-1000 ${
-            loaded ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-          }`}
+          className="hero-in pb-4"
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-[#27B5E8]/70 bg-[#27B5E8]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#27B5E8] backdrop-blur">
             <Construction className="h-4 w-4" /> NCA 1 Road Works Contractor
@@ -330,7 +281,7 @@ function CallToAction() {
       <div className="pointer-events-none absolute -bottom-24 -right-20 h-60 w-60 rounded-full bg-[#1D6FD0]/10 blur-3xl" />
 
       <Reveal className="relative flex flex-col items-center justify-center gap-5 px-4 text-center sm:px-6 lg:flex-row lg:gap-10">
-        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:whitespace-nowrap lg:text-3xl">
+        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:text-3xl">
           Planning a road project? Let’s talk.
         </h2>
         <div className="flex flex-col items-center gap-3 sm:flex-row">
@@ -363,6 +314,7 @@ export default function RoadConstruction() {
       <WhatWeOffer />
       <SelectedProjects />
       <WhyChooseUs />
+      <Faq page="/services/roads" />
       <CallToAction />
     </div>
   );

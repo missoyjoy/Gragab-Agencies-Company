@@ -1,8 +1,9 @@
 
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import RouteEffects from "./components/RouteEffects";
 
 import Home from "./pages/Home";
 import AboutUs from "./pages/AboutUs";
@@ -14,33 +15,32 @@ import RoadConstruction from "./pages/RoadConstruction";
 import WaterSewerage from "./pages/WaterSewerage";
 import BuildingStructures from "./pages/BuildingStructures";
 import Careers from "./pages/Careers";
-import "./index.css";
+import NotFound from "./pages/NotFound";
 
 function App() {
   return (
-    <BrowserRouter>
-      <div className="min-h-screen bg-white text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-white">
-        <Navbar />
+    <div className="min-h-screen bg-white text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-white">
+      <RouteEffects />
+      <Navbar />
 
-        <main>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<AboutUs />} />
-            <Route path="/services" element={<Services />} />
-            <Route path="/projects" element={<Projects />} />
-            <Route path="/equipment" element={<PlantEquipment />} />
-            <Route path="/careers" element={<Careers />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/services/roads" element={<RoadConstruction />} />
-            <Route path="/services/water" element={<WaterSewerage />} />
-            <Route path="/services/building" element={<BuildingStructures />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </main>
+      <main>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<AboutUs />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/equipment" element={<PlantEquipment />} />
+          <Route path="/careers" element={<Careers />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/services/roads" element={<RoadConstruction />} />
+          <Route path="/services/water" element={<WaterSewerage />} />
+          <Route path="/services/building" element={<BuildingStructures />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
 
-        <Footer />
-      </div>
-    </BrowserRouter>
+      <Footer />
+    </div>
   );
 }
 

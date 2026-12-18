@@ -17,6 +17,7 @@ import {
   Building2,
   ArrowRight,
 } from "lucide-react";
+import Photo from "../components/Photo";
 
 /* ============================================================
    GRAGAB AGENCIES - BRAND CONFIGURATION
@@ -31,8 +32,8 @@ const COLORS = {
   lightBlue: "#EEF3FA",
 };
 
-const HERO_IMAGE = "/Careers4.jpg";
-const MD_IMAGE = "/Equipment2.jpeg";
+const HERO_IMAGE = "/Careers4.webp";
+const MD_IMAGE = "/Equipment2.webp";
 
 const HR_EMAIL = "gragab2006@yahoo.co.uk";
 
@@ -269,25 +270,16 @@ function IconContainer({ icon: Icon, size = "normal" }) {
 ============================================================ */
 
 function Hero() {
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    setLoaded(true);
-  }, []);
-
   return (
     <section className="relative flex min-h-[400px] h-[60vh] max-h-[650px] items-end overflow-hidden bg-[#1B2A5C] sm:min-h-[480px]">
 
       {/* Hero Background */}
-      <img
+      <Photo
         src={HERO_IMAGE}
         alt=""
         aria-hidden="true"
         fetchPriority="high"
         className="absolute inset-0 h-full w-full object-cover object-center"
-        onError={(event) => {
-          event.currentTarget.style.display = "none";
-        }}
       />
 
       {/* Bottom Gradient */}
@@ -316,18 +308,7 @@ function Hero() {
 
         {/* Hero Content */}
         <div
-          className={`
-            max-w-4xl pb-8
-            transition-all duration-1000 ease-out
-            motion-reduce:!translate-y-0
-            motion-reduce:!opacity-100
-            motion-reduce:!transition-none
-            ${
-              loaded
-                ? "translate-y-0 opacity-100"
-                : "translate-y-8 opacity-0"
-            }
-          `}
+          className="hero-in max-w-4xl pb-8"
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-[#27B5E8]/60 bg-[#1B2A5C]/80 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#27B5E8] sm:text-xs">
             <Briefcase className="h-4 w-4" />
@@ -594,10 +575,11 @@ function MDMessageSection() {
                 <div className="relative h-64 w-64 overflow-hidden rounded-full bg-[#EEF3FA] shadow-xl ring-8 ring-[#1A5FA0]/10 sm:h-72 sm:w-72">
 
                   {!imageError ? (
-                    <img
+                    <Photo
                       src={MD_IMAGE}
                       alt="Gabriel Gitau Muchuku, Founder and Managing Director of Gragab Agencies"
                       loading="lazy"
+                      sizes="288px"
                       onError={() => setImageError(true)}
                       className="h-full w-full object-cover object-center"
                     />

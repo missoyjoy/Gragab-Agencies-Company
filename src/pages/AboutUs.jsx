@@ -25,6 +25,8 @@ import {
   CheckCircle2,
   X,
 } from "lucide-react";
+import Photo from "../components/Photo";
+import Reveal from "../components/Reveal";
 
 /*
   COLORS (from the company profile + logo)
@@ -123,7 +125,7 @@ const ncaCards = [
       "Bridge design, construction and rehabilitation",
       "Earthworks, grading and gravelling",
     ],
-    image: "/Road1.jpeg",
+    image: "/Road1.webp",
     to: "/services/roads",
   },
   {
@@ -143,7 +145,7 @@ const ncaCards = [
       "Water and waste water treatment works",
       "Borehole siting, drilling supervision and pump installation",
     ],
-    image: "/Water4.jpg",
+    image: "/Water4.webp",
     to: "/services/water",
   },
   {
@@ -162,7 +164,7 @@ const ncaCards = [
       "Reinforced concrete structures: bridges, culverts, retaining walls, reservoirs",
       "Rehabilitation and refurbishment of existing facilities",
     ],
-    image: "/hero/kttc1.jpeg",
+    image: "/hero/kttc1.webp",
     to: "/services/building",
   },
 ];
@@ -171,54 +173,8 @@ const ncaCards = [
 /* HELPERS                                                             */
 /* ------------------------------------------------------------------ */
 
-/* True once the element has scrolled into view (fires once) */
-function useInView(threshold = 0.2) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
 /* Slides / fades its children in when they scroll into view.
    `far` makes the side slides start much further away, so they are easy to notice. */
-function Reveal({ children, from = "up", far = false, delay = 0, duration = 1100, className = "" }) {
-  const [ref, inView] = useInView(0.15);
-
-  const hiddenClass = {
-    up: "translate-y-8 opacity-0",
-    right: far ? "translate-x-72 opacity-0" : "translate-x-28 opacity-0",
-    left: far ? "-translate-x-72 opacity-0" : "-translate-x-28 opacity-0",
-  }[from];
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms`, transitionDuration: `${duration}ms` }}
-      className={`transition-all ease-out motion-reduce:transition-none ${
-        inView ? "translate-x-0 translate-y-0 opacity-100" : hiddenClass
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
 /* Section heading used by sections 2 to 5 */
 function SectionHeading({ eyebrow, title }) {
   return (
@@ -266,10 +222,9 @@ function NcaModal({ item, onClose }) {
         {/* image header */}
         <div className="relative flex h-52 items-center justify-center overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
           <Icon className="h-14 w-14 text-white/60" />
-          <img
+          <Photo
             src={item.image}
             alt={item.title}
-            onError={(e) => (e.currentTarget.style.display = "none")}
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#1B2A5C]/70 to-transparent" />
@@ -368,7 +323,7 @@ function AboutIntro() {
             Who We Are
           </span>
           <h1 className="mt-2 text-3xl font-extrabold text-[#1B2A5C] sm:text-4xl lg:text-5xl">
-            About Us
+            About Gragab Agencies
           </h1>
           <div className="mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
 
@@ -422,7 +377,7 @@ function AboutIntro() {
               hover:shadow-[0_25px_70px_rgba(26,95,160,0.3),0_0_45px_rgba(39,181,232,0.4)]"
           >
             <img
-              src="/GragabSharplogo.png"
+              src="/gragab-logo.webp"
               alt="Gragab Agencies Company Limited logo"
               className="relative z-10 mx-auto max-h-[360px] w-full object-contain drop-shadow-[0_10px_20px_rgba(27,42,92,0.18)] transition-all duration-500 group-hover:drop-shadow-[0_0_20px_rgba(39,181,232,0.55)]"
             />
@@ -597,11 +552,11 @@ function NcaCompliance() {
                   {/* image */}
                   <div className="relative flex h-40 items-center justify-center overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
                     <Icon className="h-12 w-12 text-white/60" />
-                    <img
+                    <Photo
                       src={item.image}
                       alt={item.title}
                       loading="lazy"
-                      onError={(e) => (e.currentTarget.style.display = "none")}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
                     <span className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-xs font-extrabold text-[#1A5FA0] shadow backdrop-blur">

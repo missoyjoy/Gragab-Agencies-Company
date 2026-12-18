@@ -15,6 +15,8 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
+import Photo from "../components/Photo";
+import Reveal from "../components/Reveal";
 
 /*
   COLORS (from the company profile + logo)
@@ -30,10 +32,10 @@ import {
 
 // One image per service card. Change the file names here only.
 const IMAGES = {
-  roads: "/Road2.jpeg",
-  water: "/Water4.jpg",
-  building: "/hero/kttc1.jpeg",
-  equipment: "/Equipment2.jpeg",
+  roads: "/Road2.webp",
+  water: "/Water4.webp",
+  building: "/hero/kttc1.webp",
+  equipment: "/Equipment2.webp",
 };
 
 const serviceCards = [
@@ -212,47 +214,6 @@ const strengths = [
 /* HELPERS                                                             */
 /* ------------------------------------------------------------------ */
 
-/* True once the element has scrolled into view (fires once) */
-function useInView(threshold = 0.2) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
-/* Fades its children up when they scroll into view */
-function Reveal({ children, delay = 0, className = "" }) {
-  const [ref, inView] = useInView(0.15);
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms`, transitionDuration: "1100ms" }}
-      className={`transition-all ease-out motion-reduce:transition-none ${
-        inView ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
 /* Centered section heading */
 function SectionHeading({ eyebrow, title, intro }) {
   return (
@@ -300,10 +261,9 @@ function ServiceModal({ item, onClose }) {
       <div className="svc-pop relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white/90 shadow-2xl ring-1 ring-white backdrop-blur-xl">
         <div className="relative flex h-52 items-center justify-center overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
           <Icon className="h-14 w-14 text-white/60" />
-          <img
+          <Photo
             src={item.image}
             alt={item.title}
-            onError={(e) => (e.currentTarget.style.display = "none")}
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#1B2A5C]/70 to-transparent" />
@@ -426,11 +386,11 @@ function ServiceCards() {
                   {/* image of the work */}
                   <div className="relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
                     <Icon className="h-12 w-12 text-white/60" />
-                    <img
+                    <Photo
                       src={item.image}
                       alt={item.title}
                       loading="lazy"
-                      onError={(e) => (e.currentTarget.style.display = "none")}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
                     <span className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/85 shadow-md backdrop-blur">
@@ -585,7 +545,7 @@ function CallToAction() {
       <div className="pointer-events-none absolute -bottom-24 -right-20 h-60 w-60 rounded-full bg-[#1D6FD0]/10 blur-3xl" />
 
       <Reveal className="relative flex flex-col items-center justify-center gap-5 px-4 text-center sm:px-6 lg:flex-row lg:gap-10">
-        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:whitespace-nowrap lg:text-3xl">
+        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:text-3xl">
           Have a project in mind? Let’s talk.
         </h2>
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Truck,
@@ -13,6 +13,9 @@ import {
   Filter,
   Camera,
 } from "lucide-react";
+import Photo from "../components/Photo";
+import Faq from "../components/Faq";
+import Reveal from "../components/Reveal";
 
 /*
   ------------------------------------------------------------------
@@ -28,36 +31,36 @@ import {
 */
 
 // Hero image asset path
-const HERO_IMAGE = "/Equipment2.jpeg";
+const HERO_IMAGE = "/Equipment2.webp";
 
 // 5 Machinery at work image paths (Replace with your actual public image filenames)
 const machineryImages = [
   {
-    src: "/Equipment.jpeg",
+    src: "/Equipment.webp",
     alt: "Asphalt Mixing Plant in Operation",
     title: "Asphalt Production",
     subtitle: "In-House Plant",
   },
   {
-    src: "/Equipment2.jpeg",
+    src: "/Equipment2.webp",
     alt: "Motor Grader Clearing Road Bed",
     title: "Road Formation",
     subtitle: "Grading & Levelling",
   },
   {
-    src: "/Equipment3.jpeg",
+    src: "/Equipment3.webp",
     alt: "Hydraulic Excavator Drainage Trenching",
     title: "Deep Excavation",
     subtitle: "Drainage & Trenching",
   },
   {
-    src: "/Equipment4.jpeg",
+    src: "/Equipment4.webp",
     alt: "Vibratory Roller Pavement Compaction",
     title: "Layer Compaction",
     subtitle: "Pavement Rolling",
   },
   {
-    src: "/Truck.jpeg",
+    src: "/Truck.webp",
     alt: "18-Tonne Tipper Materials Haulage",
     title: "Materials Haulage",
     subtitle: "18-Tonne Tippers",
@@ -232,61 +235,6 @@ const valueProps = [
 /* HELPERS & ANIMATIONS                                                */
 /* ------------------------------------------------------------------ */
 
-function useInView(threshold = 0.15) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
-function Reveal({
-  children,
-  from = "up",
-  far = false,
-  delay = 0,
-  duration = 1000,
-  className = "",
-}) {
-  const [ref, inView] = useInView(0.15);
-  const hidden =
-    from === "right"
-      ? far
-        ? "translate-x-72 opacity-0"
-        : "translate-x-28 opacity-0"
-      : "translate-y-8 opacity-0";
-
-  return (
-    <div
-      ref={ref}
-      style={{
-        transitionDelay: `${delay}ms`,
-        transitionDuration: `${duration}ms`,
-      }}
-      className={`transition-all ease-out motion-reduce:transition-none ${
-        inView ? "translate-x-0 translate-y-0 opacity-100" : hidden
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
 function SectionHeading({ eyebrow, title, intro }) {
   return (
     <Reveal className="text-center">
@@ -310,15 +258,12 @@ function SectionHeading({ eyebrow, title, intro }) {
 /* 1. HERO SECTION                                                     */
 /* ------------------------------------------------------------------ */
 function Hero() {
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => setLoaded(true), []);
-
   return (
     <section className="relative h-[60vh] max-h-[640px] min-h-[380px] overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
-      <img
+      <Photo
         src={HERO_IMAGE}
+        fetchPriority="high"
         alt="Gragab Agencies Equipment Fleet"
-        onError={(e) => (e.currentTarget.style.display = "none")}
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0d1636]/90 via-[#0d1636]/45 to-[#0d1636]/25" />
@@ -335,9 +280,7 @@ function Hero() {
 
         {/* Hero Title & Badge */}
         <div
-          className={`pb-4 transition-all duration-1000 ${
-            loaded ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-          }`}
+          className="hero-in pb-4"
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-[#27B5E8]/70 bg-[#27B5E8]/15 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#27B5E8] backdrop-blur-md shadow-sm">
             <Truck className="h-4 w-4 text-[#27B5E8]" /> Owned Fleet & Commercial Machinery Hire
@@ -511,13 +454,11 @@ function MachineryAtWork() {
             <Reveal key={img.title} delay={i * 100} className="h-full">
               <div className="group relative h-72 w-full overflow-hidden rounded-2xl bg-[#1B2A5C] shadow-md ring-1 ring-slate-200 transition-all duration-500 hover:-translate-y-2 hover:ring-[#27B5E8]/80 hover:shadow-[0_20px_45px_rgba(26,95,160,0.3)]">
                 {/* Machinery Photo */}
-                <img
+                <Photo
                   src={img.src}
+                  loading="lazy"
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                   alt={img.alt}
-                  onError={(e) => {
-                    // Fallback visual container if image path is temporarily missing
-                    e.currentTarget.style.display = "none";
-                  }}
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                 />
 
@@ -563,7 +504,7 @@ function CallToAction() {
             Need Heavy Machinery for Your Project?
           </h2>
           <p className="mt-2 text-sm text-slate-600 sm:text-base">
-            Rent tippers, rollers, excavators, and graders directly from our Nairobi hub along Old Mombasa Road with experienced technical operators[cite: 1, 3, 4].
+            Rent tippers, rollers, excavators, and graders directly from our Nairobi hub along Old Mombasa Road with experienced technical operators.
           </p>
         </div>
 
@@ -596,6 +537,7 @@ export default function PlantEquipment() {
       <ValueProps />
       <EquipmentCatalog />
       <MachineryAtWork />
+      <Faq page="/equipment" />
       <CallToAction />
     </div>
   );

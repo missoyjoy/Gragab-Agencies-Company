@@ -1,3 +1,14 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Page hero text slides up on load. No fade, so it is readable immediately. */
+@keyframes heroIn {
+  from { transform: translateY(2rem); }
+  to   { transform: none; }
+}
+.hero-in { animation: heroIn 1s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-in { animation: none; }
+}

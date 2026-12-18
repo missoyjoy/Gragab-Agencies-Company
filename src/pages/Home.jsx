@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -9,7 +9,13 @@ import {
   Construction,
   Droplets,
   HardHat,
+  MapPin,
 } from "lucide-react";
+import Photo from "../components/Photo";
+import { COUNTIES } from "../seo/site";
+import Faq from "../components/Faq";
+import Reveal from "../components/Reveal";
+import { useInView } from "../hooks/useInView";
 
 /*
   COLORS (from the company profile + logo)
@@ -24,9 +30,9 @@ import {
 /* ------------------------------------------------------------------ */
 
 const heroSlides = [
-  { src: "/Asphalt3.jpeg", alt: "Road construction by Gragab Agencies" },
-  { src: "/Water7.jpeg", alt: "Water and sewerage works by Gragab Agencies" },
-  { src: "/hero/kttc1.jpeg", alt: "Building construction by Gragab Agencies" },
+  { src: "/Asphalt3.webp", alt: "Road construction by Gragab Agencies" },
+  { src: "/Water7.webp", alt: "Water and sewerage works by Gragab Agencies" },
+  { src: "/hero/kttc1.webp", alt: "Building construction by Gragab Agencies" },
 ];
 
 const reasons = [
@@ -53,21 +59,21 @@ const services = [
     icon: Construction,
     title: "Road Construction & Maintenance",
     text: "Bitumen upgrading, performance-based maintenance, rehabilitation, drainage and bridges, backed by our own asphalt plants.",
-    image: "Road1.jpeg",
+    image: "/Road1.webp",
     to: "/services/roads",
   },
   {
     icon: Droplets,
     title: "Water & Sewerage Works",
     text: "Water supply systems, sewerage, storm water drainage, tanks, treatment works and borehole installation.",
-    image: "Water2.jpg",
+    image: "/Water2.webp",
     to: "/services/water",
   },
   {
     icon: HardHat,
     title: "Building & Civil Structures",
     text: "Hospitals, schools, offices, police housing and reinforced concrete structures for government and institutional clients.",
-    image: "hero/kttc1.jpeg",
+    image: "/hero/kttc1.webp",
     to: "/services/building",
   },
 ];
@@ -89,7 +95,7 @@ const clients = [
   { short: "KeRRA", initials: "KeRRA", full: "Kenya Rural Roads Authority", logo: "/clients/kerra.png" },
   { short: "Nakuru County", initials: "NC", full: "County Government", logo: "/clients/nakuru-county.jpg" },
   { short: "Machakos County", initials: "MC", full: "County Government", logo: "/clients/machakos-county.jpg" },
-  { short: "Kericho County", initials: "KC", full: "County Government", logo: "/clients/kericho-county.png" },
+  { short: "Kericho County", initials: "KC", full: "County Government", logo: "/clients/kericho-county.webp" },
   { short: "KPC", initials: "KPC", full: "Kenya Pipeline Company", logo: "/clients/kpc.png" },
   { short: "NYS", initials: "NYS", full: "National Youth Service", logo: "/clients/nys.jpeg" },
   { short: "Moi T&R Hospital", initials: "MTRH", full: "Moi Teaching & Referral Hospital", logo: "/clients/mtrhlogo.jpeg" },
@@ -104,51 +110,9 @@ const clients = [
 /* HELPERS                                                             */
 /* ------------------------------------------------------------------ */
 
-/* True once the element has scrolled into view (fires once) */
-function useInView(threshold = 0.2) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
-/* Slides / fades its children in when they scroll into view */
-function Reveal({ children, from = "up", delay = 0, duration = 1100, className = "" }) {
-  const [ref, inView] = useInView(0.15);
-  const hidden = from === "right" ? "translate-x-28 opacity-0" : "translate-y-8 opacity-0";
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms`, transitionDuration: `${duration}ms` }}
-      className={`transition-all ease-out motion-reduce:transition-none ${
-        inView ? "translate-x-0 translate-y-0 opacity-100" : hidden
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
 /* Counts from 0 up to `end` once `start` becomes true */
 function Counter({ end, prefix = "", suffix = "", start, duration = 2400 }) {
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(end); // real figure until the count-up starts
 
   useEffect(() => {
     if (!start) return;
@@ -205,6 +169,13 @@ function ClientLogo({ short, initials, logo }) {
 /* ------------------------------------------------------------------ */
 function Hero() {
   const [current, setCurrent] = useState(0);
+  const [loadRest, setLoadRest] = useState(false);
+
+  // Fetch slides 2 and 3 only after the page has settled, well before they are shown
+  useEffect(() => {
+    const id = setTimeout(() => setLoadRest(true), 3000);
+    return () => clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     const id = setInterval(
@@ -236,14 +207,16 @@ function Hero() {
                 : "translate-x-[6%] opacity-0"
             }`}
           >
-            <img
-              src={slide.src}
-              alt={slide.alt}
-              onError={(e) => (e.currentTarget.style.display = "none")}
-              className={`h-full w-full object-cover transition-transform duration-[9000ms] ease-out motion-reduce:transition-none ${
-                state === "active" ? "scale-110" : "scale-100"
-              }`}
-            />
+            {(i === 0 || loadRest) && (
+              <Photo
+                src={slide.src}
+                alt={slide.alt}
+                fetchPriority={i === 0 ? "high" : "low"}
+                className={`h-full w-full object-cover transition-transform duration-[9000ms] ease-out motion-reduce:transition-none ${
+                  state === "active" ? "scale-110" : "scale-100"
+                }`}
+              />
+            )}
           </div>
         );
       })}
@@ -268,9 +241,10 @@ function HeroMessage() {
         </h1>
 
         <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg lg:text-xl">
-          Delivering infrastructure excellence for KeNHA, KURA, KeRRA, county
-          governments and national ministries, with over KES 10 billion in
-          projects.
+          Gragab Agencies is a construction company in Nairobi, Kenya. Since 1997
+          we have delivered over KES 10 billion in road, water and building
+          projects for KeNHA, KURA, KeRRA, county governments and national
+          ministries.
         </p>
       </Reveal>
     </section>
@@ -353,11 +327,11 @@ function WhatWeDo() {
                 {/* Small image (falls back to a navy tile with the icon if the file is missing) */}
                 <div className="relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-[#1B2A5C] to-[#1A5FA0]">
                   <Icon className="h-12 w-12 text-white/60" />
-                  <img
+                  <Photo
                     src={image}
                     alt={title}
                     loading="lazy"
-                    onError={(e) => (e.currentTarget.style.display = "none")}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   <span className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/85 shadow-md backdrop-blur">
@@ -422,16 +396,62 @@ function Numbers() {
                 <Counter end={end} prefix={prefix} suffix={suffix} start={inView} />
               </div>
               <div className="mx-auto mt-3 h-0.5 w-8 rounded-full bg-[#27B5E8]" />
-              <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-500 sm:text-sm">
+              <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-600 sm:text-sm">
                 {label}
               </p>
             </div>
           ))}
         </div>
 
-        <p className="mt-10 text-center text-xs text-slate-500">
+        <p className="mt-10 text-center text-xs text-slate-600">
           Delivering  Excellence in Road Works, Water Systems and Civil Structures for over 25 years.
         </p>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* WHERE WE WORK: counties with Gragab contracts                       */
+/* ------------------------------------------------------------------ */
+function WhereWeWork() {
+  return (
+    <section className="w-full bg-gradient-to-br from-[#EEF3FA] via-[#F5F7FB] to-[#E4EDF8] py-12 sm:py-16">
+      <div className="mx-auto max-w-[1300px] px-4 sm:px-6">
+        <Reveal className="text-center">
+          <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#1A5FA0]">
+            Where We Work
+          </span>
+          <h2 className="mt-2 text-3xl font-extrabold text-[#1B2A5C] sm:text-4xl">
+            Construction Across Kenya
+          </h2>
+          <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#27B5E8]" />
+          <p className="mx-auto mt-5 max-w-3xl text-slate-600">
+            We are based in Nairobi, opposite JKIA, and take on contracts
+            countrywide. These are some of the counties we have worked in.
+          </p>
+        </Reveal>
+
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {COUNTIES.map(({ county, work }) => (
+            <li key={county} className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+              <h3 className="flex items-center gap-2 font-bold text-[#1B2A5C]">
+                <MapPin className="h-4 w-4 shrink-0 text-[#1A5FA0]" aria-hidden="true" />
+                {county} County
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{work}</p>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-8 text-center">
+          <Link
+            to="/projects"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#1A5FA0] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#1B2A5C]"
+          >
+            View All Projects <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -491,7 +511,7 @@ function CallToAction() {
       <div className="pointer-events-none absolute -bottom-24 -right-20 h-60 w-60 rounded-full bg-[#1D6FD0]/10 blur-3xl" />
 
       <Reveal className="relative flex flex-col items-center justify-center gap-5 px-4 text-center sm:px-6 lg:flex-row lg:gap-10">
-        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:whitespace-nowrap lg:text-3xl">
+        <h2 className="text-xl font-extrabold text-[#1B2A5C] sm:text-2xl lg:text-3xl">
           Let’s build something that lasts.
         </h2>
 
@@ -525,7 +545,9 @@ export default function Home() {
       <WhyChooseUs />
       <WhatWeDo />
       <Numbers />
+      <WhereWeWork />
       <TrustedClients />
+      <Faq page="/" />
       <CallToAction />
     </div>
   );
